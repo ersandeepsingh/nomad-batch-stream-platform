@@ -1,0 +1,114 @@
+---
+description: Guardrails for the Nomad batch + stream platform take-home. Scope, stack constraints, verification discipline, and the specific ways agents get Nomad wrong.
+alwaysApply: true
+---
+
+# Platform assignment guardrails
+
+The brief is `docs/references/senior-platform-assignment.md`. It is the source of truth; these rules are
+the operating constraints derived from it. Requirement tracking is in `docs/acceptance.md`.
+
+## The evaluation criteria, restated
+
+This is graded on architecture and judgement, not volume. Specifically:
+
+- **Volume of code earns nothing.** A tight system with fewer moving parts scores higher than a sprawling
+  one. Before adding a file, a service, an abstraction or a dependency, ask whether it needs to exist. If
+  it exists only because it is conventional, delete it.
+- **Every line is owned, including generated ones.** Anything that cannot be explained in an interview is
+  a liability regardless of whether it works.
+- **The ML is deliberately trivial.** Do not tune models. Do not improve accuracy. Do not resample the
+  imbalanced fraud data. If more than an hour goes into the ML, something has gone wrong.
+- **`ADRs.md` is the highest-weighted artifact**, and must be written by a human.
+
+## Fixed stack — do not substitute
+
+| Layer | Locked choice |
+|---|---|
+| Orchestrator | Nomad, OSS features only. No Enterprise-gated features. |
+| Ingress | Traefik **v3**, via the Nomad provider. Never a static file of routes. |
+| Service discovery | Nomad-native. **No Consul.** |
+| Relational store | PostgreSQL |
+| Broker | **Redis Streams** |
+| Services | **Go** (`batch-scorer`, `fraud-consumer`, `fraud-producer`) |
+| Training | **Python** + scikit-learn, offline only |
+| Cluster | Vagrant: 1 Nomad server + 3 Nomad clients |
+| Storage | Static host volumes |
+
+Changing any of these means rewriting an ADR first. Do not quietly substitute a technology because it is
+easier in the moment.
+
+## Hard prohibitions
+
+- **Never Kubernetes**, in any capacity, including comparisons framed as suggestions.
+- **Never commit datasets.** `data/` is git-ignored in full. Datasets arrive only via `make data`.
+- **Never put a secret in a jobspec.** The Postgres password comes from a Nomad variable via a `template`
+  block. If a password literal appears in `jobs/`, that is a bug, not a shortcut.
+- **Never write a `/health` that returns 200 unconditionally.** The brief says it will be read and that
+  it is worse than no health check. `/readyz` must check real dependencies.
+- **Never hand-write Traefik routes.** Routes come from Nomad service tags or they do not exist.
+- **Never emit `is_fraud` in a producer payload.** The label is held out and stored separately.
+- **Do not add auth, TLS, a frontend, multi-region, HA Postgres, or comprehensive test coverage.** All
+  explicitly out of scope. Describe, do not build.
+
+## Recorded interpretations — build to these
+
+- The **required batch demonstration is 120,000 rows** (the full AG News training split). That is what the
+  walkthrough shows end to end.
+- The **hard maximum is configurable, defaulting to 200,000 rows** per submission (`BATCH_MAX_ROWS`). The
+  system must survive 200k; it demos at 120k.
+- **Overload is rejected with `429 Too Many Requests`** plus `Retry-After`. A single oversized submission
+  gets `413`. Never queue unboundedly, never silently drop.
+- **Datasets are never committed.**
+- **JSON model artifacts are committed** under `models/` and baked into images at build time.
+
+## Where agents get Nomad wrong
+
+The brief names these failure modes directly. Treat every one as suspect until verified against the
+documentation for the pinned Nomad and Traefik versions:
+
+- Invented stanza fields that do not exist
+- Deprecated `service` block syntax from older Nomad versions
+- **Traefik v2 tags in a v3 config** — the router/service/middleware tag syntax changed
+- `template` blocks referencing variables that were never declared
+- Config that deploys cleanly and does nothing
+
+That last one is the dangerous category. Anything that fails loudly gets caught for free. For any change
+where a mistake would be *silent*, add the assertion that would have caught it — a metric that must move,
+a query that must return a specific number, a test.
+
+**Verify, do not assume.** Run `nomad job validate` on every jobspec. Confirm a Traefik route actually
+appears in the router table rather than assuming the tag was right. Confirm a metric actually appears in
+`/metrics` rather than assuming the registration worked.
+
+## Working discipline
+
+- **Update `docs/acceptance.md` alongside the change.** Status moves to `VERIFIED` only after the
+  verification command has actually been run and its output captured. Never mark something verified
+  because it looks correct.
+- **Log real agent failures in `AGENTS.md`** as they happen, using the template there. Never fabricate an
+  incident to fill the file, and never log trivia.
+- **Leave ADR bodies to the human.** Scaffolding, alternatives lists and prompts are fine to draft. The
+  reasoning and the "what it costs" section are not.
+- **Keep `docs/architecture.md` true.** If the built system diverges from the diagram, fix the diagram in
+  the same change. A stale diagram is worse than none.
+- **Commit incrementally with real messages.** The brief asks for real commit history.
+
+## Code conventions
+
+- Plain `net/http` and `database/sql` are entirely fine. The brief explicitly says it is not reading for
+  idiomatic flourish. Do not introduce a framework, a DI container, or a code generator.
+- **Resource stanzas must be justified by measurement**, not copied from a tutorial. CPU and memory
+  numbers should trace back to an observed profile, and the reasoning should be written down.
+- **Chunk sizes and buffer sizes must bound peak memory** independently of submitted job size.
+- Every service exposes `/healthz` (liveness), `/readyz` (dependencies), and `/metrics` (Prometheus).
+- The fraud consumer and the synchronous `/score` endpoint **share one model and feature code path**.
+  Two implementations that can drift is a correctness bug waiting to happen.
+- Never `XACK` before the database commit.
+- Every write that could be redelivered is idempotent by primary key.
+
+## When uncertain
+
+Prefer the smaller system. Prefer the decision that can be defended over the one that is impressive.
+When the brief is ambiguous, record the interpretation in the "Recorded interpretations" section of
+`docs/acceptance.md` rather than choosing silently.
