@@ -5,9 +5,53 @@ bulk-scoring API (`batch-scorer`) and a streaming classifier (`fraud-scorer`). T
 design. The system around them — placement, service discovery, durable state, failure handling,
 backpressure, rollouts and observability — is the point.
 
-> **Status: planning only.** Nothing in this repository is built yet. Every section below is a skeleton
-> and is marked `TODO`. Requirement-by-requirement tracking lives in
-> [`docs/acceptance.md`](docs/acceptance.md); decisions live in [`ADRs.md`](ADRs.md).
+> **Status: scaffold only.** No platform or service code exists yet. The repository structure, the
+> version pins and the `make` command interface are in place; everything below them is a skeleton marked
+> `TODO`. Requirement-by-requirement tracking lives in [`docs/acceptance.md`](docs/acceptance.md);
+> decisions live in [`ADRs.md`](ADRs.md).
+
+---
+
+## Developer commands
+
+`make` is the only entry point. Run `make help` for this list at the terminal.
+
+Reserved targets exist but are **not implemented**: each one exits with status 2 and names the milestone
+it belongs to. None of them will pretend to have succeeded.
+
+| Command | Status | Purpose |
+|---|---|---|
+| `make help` | Implemented | List every target with a one-line explanation. Default goal. |
+| `make versions` | Implemented | Print the pinned tool and runtime versions from `versions.env`. |
+| `make doctor` | Implemented | Diagnose the local toolchain. Reports every missing tool at once; installs nothing. |
+| `make tree` | Implemented | Print the repository tree, excluding generated and ignored paths. |
+| `make validate` | Implemented | Run every offline check: layout, pins, shell syntax. |
+| `make validate-layout` | Implemented | Assert the scaffold files and directories exist and the assignment reference stays ignored. |
+| `make validate-pins` | Implemented | Assert version pins are exact, complete and non-floating. |
+| `make validate-shell` | Implemented | Parse every shell script with `bash -n`. |
+| `make ci` | Implemented | What CI runs. Currently an alias for `validate`. |
+| `make clean` | Implemented | Remove generated build directories. Never touches `data/` or `ml/artifacts/`. |
+| `make data` | **Reserved** | Download the datasets into `data/` without committing them. |
+| `make train` | **Reserved** | Train and export versioned JSON models into `ml/artifacts/`. |
+| `make build` | **Reserved** | Build the service and producer artifacts. |
+| `make test` | **Reserved** | Run unit, parity, integration and failure tests. |
+| `make up` | **Reserved** | Provision and start the local Nomad environment. |
+| `make deploy` | **Reserved** | Run schema migrations and deploy the platform jobs. |
+| `make demo` | **Reserved** | Run the documented end-to-end demonstration. |
+| `make down` | **Reserved** | Stop workloads without destroying durable data. |
+| `make destroy` | **Reserved** | Destroy the local environment and its state. |
+
+`down`, `clean` and `destroy` are deliberately distinct: `down` stops workloads, `clean` removes
+generated build output, `destroy` discards the environment and its state.
+
+`make validate` and `make ci` run fully offline. They need no network, no cluster and no Docker daemon,
+and they do not modify the repository.
+
+### Version pins
+
+All versions live in [`versions.env`](versions.env), read by both the Makefile and the scripts. Nothing
+floats: `latest`, `stable`, wildcards and pre-release suffixes are rejected by `make validate-pins`.
+Rationale is in [`docs/assumptions.md`](docs/assumptions.md).
 
 ---
 
@@ -55,17 +99,24 @@ only external ingress and discovers its routes from Nomad service registrations.
 
 ## Clean-checkout bring-up
 
-> TODO — the goal is a single documented sequence that works from an empty directory.
+> **Not working yet.** The bring-up sequence below is the intended shape, not a working procedure.
+> Every command in it is a reserved target that currently exits non-zero. Do not treat this section as
+> complete until this note is gone and a from-scratch transcript is attached.
+
+The goal is a single documented sequence that works from an empty directory:
 
 ```bash
 git clone <repo-url>
 cd nomad-batch-stream-platform
 
-make up        # provision and join the Nomad cluster (1 server + 3 clients)
-make data      # download AG News + card-transaction datasets into ./data (never committed)
-make train     # fit both models, emit committed JSON artifacts into ./models
-make deploy    # submit platform + service jobs in dependency order, run migrations
-make smoke     # assert the cluster is healthy end to end
+make doctor    # WORKS TODAY — check the local toolchain before starting
+make validate  # WORKS TODAY — offline scaffold and pin checks
+
+make up        # RESERVED — provision and join the Nomad cluster (1 server + 3 clients)
+make data      # RESERVED — download AG News + card-transaction datasets into ./data
+make train     # RESERVED — fit both models, emit JSON artifacts into ./ml/artifacts
+make deploy    # RESERVED — submit platform + service jobs in order, run migrations
+make demo      # RESERVED — run the documented end-to-end demonstration
 ```
 
 **Expected end state:** TODO — node count, job list, and the URLs that should answer.
@@ -205,11 +256,38 @@ Three questions the dashboard must answer:
 
 ## Repository layout
 
-> TODO — filled in as directories appear.
+Run `make tree` for the current state. The scaffold reserves these locations; most are empty until the
+milestone that fills them.
+
+| Path | Contents |
+|---|---|
+| `infra/nomad/` | Nomad server and client agent configuration |
+| `infra/jobs/` | Nomad jobspecs |
+| `infra/traefik/` | Traefik static configuration (entrypoints and the Nomad provider only) |
+| `infra/prometheus/` | Prometheus configuration |
+| `infra/grafana/` | Grafana provisioning and the dashboard |
+| `infra/scripts/` | Cluster provisioning and deployment helpers |
+| `services/batch-scorer/` | Service A: the bulk-scoring API and its workers |
+| `services/fraud-scorer/` | Service B: the stream consumer and its synchronous `/score` endpoint |
+| `services/shared/` | Code shared by both services, including the model forward pass |
+| `ml/artifacts/` | Trained JSON model artifacts. **Committed**, deliberately not ignored |
+| `ml/fixtures/` | Fixed samples used by the Go-vs-Python parity test |
+| `producer/` | The transaction replay producer |
+| `load/` | Load generators used to prove the rollout claims |
+| `db/migrations/` | Forward-only SQL migrations, run as part of deployment |
+| `tests/parity/` | Go scorer versus Python model agreement |
+| `tests/integration/` | End-to-end checks against a running cluster |
+| `tests/failure/` | Worker-kill, redelivery and graceful-shutdown checks |
+| `scripts/` | Repository validation and diagnostic scripts |
+| `docs/` | Planning documents |
+
+`data/`, `build/`, `dist/`, `.tmp/`, `.cache/` and `coverage/` are generated, git-ignored, and created
+only when a command needs them.
 
 ## Further reading
 
 - [`docs/acceptance.md`](docs/acceptance.md) — every assignment requirement mapped to implementation, verification and evidence
+- [`docs/assumptions.md`](docs/assumptions.md) — version pins and the portability constraints
 - [`docs/architecture.md`](docs/architecture.md) — diagram and component walkthrough
 - [`ADRs.md`](ADRs.md) — decision records
 - [`AGENTS.md`](AGENTS.md) — where the coding agent was wrong and what was overridden

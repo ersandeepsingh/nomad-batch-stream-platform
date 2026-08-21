@@ -1,0 +1,44 @@
+# https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# gofmt owns Go formatting entirely. Tabs are what it emits; indent_size is
+# left unset so no editor setting can conflict with `gofmt -l`.
+[*.go]
+indent_style = tab
+
+# Make requires literal tabs to introduce a recipe line. A space here is a
+# syntax error, not a style preference.
+[{Makefile,makefile,GNUmakefile,*.mk}]
+indent_style = tab
+
+[*.py]
+indent_style = space
+indent_size = 4
+
+[*.sh]
+indent_style = space
+indent_size = 2
+
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[*.{hcl,nomad,tf,tfvars}]
+indent_style = space
+indent_size = 2
+
+[*.md]
+indent_style = space
+indent_size = 2
+
+[*.{json,sql}]
+indent_style = space
+indent_size = 2

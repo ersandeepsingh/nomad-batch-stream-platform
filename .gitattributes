@@ -1,0 +1,40 @@
+# Normalise every text file to LF in the index and in the working tree.
+# CRLF in a shell script or a Makefile produces failures that look like
+# something else entirely, so this is checked in rather than left to each
+# developer's core.autocrlf setting.
+* text=auto eol=lf
+
+# Files where a CRLF would break execution rather than merely look untidy.
+*.sh text eol=lf
+{Makefile,makefile,GNUmakefile} text eol=lf
+*.mk text eol=lf
+
+# Configuration and source. Listed explicitly so `text=auto` detection is
+# never consulted for them.
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.hcl text eol=lf
+*.nomad text eol=lf
+*.sql text eol=lf
+*.go text eol=lf
+*.py text eol=lf
+*.toml text eol=lf
+*.env text eol=lf
+.editorconfig text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.dockerignore text eol=lf
+
+# Model artifacts are JSON and are committed. They are text: diffable,
+# reviewable, and normalised like everything else. Do not mark them binary.
+*.json text eol=lf
+
+# Genuinely binary. Listed so a future asset does not get line-ending mangled.
+*.png binary
+*.jpg binary
+*.gif binary
+*.pdf binary
+*.gz binary
+*.zip binary
+*.box binary

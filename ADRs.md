@@ -100,6 +100,16 @@ TODO
 
 TODO
 
+> **Open item — needs a manual decision.** `versions.env` currently pins `NOMAD_VERSION=1.10.5`. The
+> brief permits 1.10+ **or** 2.x, so choosing 1.10.x over 2.x is a real decision that belongs in this
+> record and has not been made yet. Two things to settle before this ADR can be accepted:
+>
+> 1. **Confirm the pin exists and is the intended patch release.** It was written offline and has not
+>    been checked against upstream release listings.
+> 2. **Justify 1.10.x rather than 2.x**, or change the pin. This matters beyond preference: the `service`
+>    and `check` block syntax and the Traefik Nomad provider's expectations differ across major versions,
+>    and this is precisely the area the brief flags as where agent-generated stanzas go wrong.
+
 ### Decision
 
 <!-- One Nomad server VM plus three client VMs. Name the node classes / meta and what each client is for

@@ -1,0 +1,52 @@
+# Build context exclusions.
+#
+# No Dockerfile exists yet. This file is written now so that the first image
+# build starts from a small, deliberate context rather than accidentally
+# shipping the datasets, the VM state, or the confidential assignment
+# reference into an image layer.
+
+# Version control and VM state
+.git
+.gitignore
+.gitattributes
+.vagrant
+
+# Python local environments and bytecode
+.venv
+__pycache__
+*.pyc
+*.pyo
+
+# Generated and downloaded content. `data` is the big one: the datasets are
+# hundreds of megabytes and must never enter a build context.
+data
+build
+dist
+.tmp
+.cache
+coverage
+
+# Confidential material
+docs/reference
+docs/references
+
+# Secrets. `.env.example` is deliberately not excluded, since a committed
+# example file is safe and useful inside an image build.
+.env
+.env.*
+!.env.example
+
+# Local editor and OS noise
+.DS_Store
+.idea
+.vscode
+
+# Explicitly kept in the build context. None of the patterns above match
+# these, but they are stated so that a future exclusion cannot remove them
+# without someone noticing:
+#   ml/artifacts/*.json  — the trained model artifacts, baked into the image
+#   db/migrations        — migrations run as part of deployment
+#   infra/jobs           — Nomad jobspecs
+!ml/artifacts/*.json
+!db/migrations
+!infra/jobs

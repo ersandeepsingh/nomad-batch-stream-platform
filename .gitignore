@@ -1,2 +1,41 @@
 # Confidential assignment reference
 docs/reference/
+# The directory in this working tree is spelled with the plural. Both
+# spellings are ignored so that a rule matching only one cannot pass a check
+# while leaving the real file exposed.
+docs/references/
+
+# OS and editor noise
+.DS_Store
+.idea/
+.vscode/
+
+# Local VM state. Vagrant writes machine IDs and provider metadata here.
+.vagrant/
+
+# Python local environment and bytecode
+.venv/
+__pycache__/
+*.py[cod]
+
+# Datasets. Pulled by `make data`, never committed: the brief requires it and
+# they are far too large for version control. Note that ml/artifacts/ is
+# deliberately NOT ignored — the trained JSON models are committed.
+data/
+
+# Generated build output. `make clean` removes exactly these.
+build/
+dist/
+.tmp/
+.cache/
+coverage/
+
+# Secrets. `.env.example` is re-included below so a committed, non-secret
+# template can exist once there is something worth templating. Any real
+# `.env` stays out of Git.
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
