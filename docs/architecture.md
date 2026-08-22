@@ -1,9 +1,9 @@
 # Architecture
 
-> **Part 1 built.** Real and running, verified by `make cluster-status` and `make platform-status`:
-> the Lima VM, the Nomad server, all three client agents, the two static host volumes, **PostgreSQL**,
-> **Redis**, **Traefik**, and the schema migrations. Still proposed: both services, the producer,
-> Prometheus and Grafana.
+> **Parts 1–3 built.** Real and running, verified by `make cluster-status`, `make platform-status`
+> and `make replay`: the Lima VM, the Nomad server, all three client agents, host volumes,
+> **PostgreSQL**, **Redis**, **Traefik**, schema migrations, **batch-scorer**, **fraud-consumer**
+> and **fraud-producer**. Still proposed: Prometheus and Grafana.
 >
 > The diagram is corrected against reality as each layer lands. A diagram that no longer matches the
 > running system is worse than no diagram.
@@ -98,9 +98,9 @@ graph TB
     class operator ext
 ```
 
-**Built:** the Lima VM, the Nomad server, all three client agents with their node classes and resource
-slices, the two static host volumes, PostgreSQL, Redis, Traefik, and the migration job.
-**Still proposed:** the batch and fraud services, the producer, Prometheus and Grafana.
+**Built:** the Lima VM, the Nomad server, all three client agents, host volumes, PostgreSQL, Redis,
+Traefik, the migration job, batch-scorer, fraud-consumer and fraud-producer.
+**Still proposed:** Prometheus and Grafana.
 
 **Reading the arrows:** solid arrows are data or request paths; dotted arrows are control-plane paths
 (service discovery, target discovery, secret rendering). Dashed-outline boxes are static host volumes on
@@ -342,5 +342,3 @@ Tracked as gaps `G1`–`G7` in [`docs/acceptance.md`](acceptance.md). The ones t
 diagram:
 
 - Whether Prometheus and Grafana need host volumes or are acceptably ephemeral (`G6`).
-- Whether `XAUTOCLAIM` runs inside every consumer or as a dedicated reaper allocation (`G5`).
-- Whether ground-truth labels are loaded into Postgres by `make data` or written by the producer (`G3`).

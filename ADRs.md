@@ -394,6 +394,12 @@ TODO
 
 TODO
 
+> **Evidence now exists.** One stream `transactions`, one group `fraud-scorers`, consumer name
+> `fraud-<alloc[:8]>`. Scale 1→3→1 produced deployments that all completed successfully;
+> `XINFO GROUPS` at count=3 showed `entries-read=150000`, `lag=0`, `pending=0`. AOF `everysec`,
+> `noeviction`. Resetting a replay uses `XTRIM MAXLEN 0`, not `DEL` — deleting the key also
+> deletes the group and leaves running consumers in a NOGROUP loop.
+
 ### Alternatives considered
 
 | Alternative | Evaluated on | Rejected because |
@@ -446,6 +452,11 @@ TODO
      after the database commit. Name the invariant that must hold and the metric that detects violation. -->
 
 TODO
+
+> **Evidence now exists.** `XGROUP SETID … 0` re-delivered the same 50k events.
+> `fraud_duplicates_suppressed_total` rose to 25,000 on one replica; the table stayed at
+> `count(*) = count(DISTINCT trans_num) = 50000`. A unit test fails the consumer if persist
+> errors and an ack still goes out. The invariant held after scale, rollout and a SIGKILL.
 
 ### Alternatives considered
 
@@ -557,6 +568,12 @@ TODO
      claim work. XAUTOCLAIM as the backstop. State the actual numbers. -->
 
 TODO
+
+> **Evidence now exists.** `SERVICE_VERSION=v2` rolled as deployment `7caa1df4` (job version 11):
+> `max_parallel=1` placed 1, waited for healthy, placed the second, status **successful**.
+> The invariant was unchanged across the cutover. `kill_timeout=45s` vs a 20s drain.
+> A SIGKILL at max rate often finds `pending=0` because a 200-event batch commits in tens of
+> milliseconds — say that honestly. Correctness does not depend on the drain.
 
 ### Alternatives considered
 

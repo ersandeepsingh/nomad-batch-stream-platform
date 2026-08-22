@@ -239,6 +239,129 @@ else
   ok 'no literal password in any jobspec'
 fi
 
+# --- batch scorer -----------------------------------------------------------
+#
+# Skipped rather than failed when the services are not deployed, so this script
+# stays useful on a data-layer-only cluster.
+
+heading 'Batch scorer'
+
+api_allocs=$(nomad_api /v1/job/batch-api/allocations 2>/dev/null || printf '[]')
+api_running=$(printf '%s' "$api_allocs" | jq -r '[.[] | select(.ClientStatus=="running")] | length' 2>/dev/null || printf '0')
+
+if [ "${api_running:-0}" -eq 0 ]; then
+  note 'batch-api is not deployed; run `make build && make deploy`'
+else
+  ok "batch-api: ${api_running} allocation(s) running"
+
+  worker_running=$(nomad_api /v1/job/batch-worker/allocations 2>/dev/null \
+    | jq -r '[.[] | select(.ClientStatus=="running")] | length' 2>/dev/null || printf '0')
+  if [ "${worker_running:-0}" -ge 1 ]; then
+    ok "batch-worker: ${worker_running} allocation(s) running"
+  else
+    fail 'batch-worker has no running allocations; nothing would drain the queue'
+  fi
+
+  # Stateless services must not be on the data node — it is already carrying
+  # PostgreSQL, Redis, Traefik and the ingress.
+  misplaced=$(printf '%s' "$api_allocs" | jq -r --argjson nodes "$nodes_json" \
+    '[.[] | select(.ClientStatus=="running") | .NodeName] as $names
+     | [$nodes[] | select(.NodeClass=="data") | .Name] as $data
+     | [$names[] | select(. as $n | $data | index($n))] | length' 2>/dev/null || printf '0')
+  if [ "${misplaced:-0}" -eq 0 ]; then
+    ok 'batch services are on compute nodes only'
+  else
+    fail "${misplaced} batch-api allocation(s) landed on the data node"
+  fi
+
+  # The route must come from service tags, and it must actually answer.
+  if curl -fsS -m 5 "${TRAEFIK_API}/api/http/routers" 2>/dev/null \
+       | jq -e '.[] | select(.name | startswith("batch@"))' >/dev/null 2>&1; then
+    ok 'batch route discovered by Traefik from service tags'
+  else
+    fail 'no batch route in Traefik; the service tags are not being discovered'
+  fi
+
+  # End-to-end through the ingress, not against the allocation directly.
+  code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' http://127.0.0.1:8080/batch/readyz 2>/dev/null || printf '000')
+  if [ "$code" = "200" ]; then
+    ok 'batch-api /readyz answers 200 through Traefik'
+  else
+    fail "batch-api /readyz through Traefik returned ${code}"
+  fi
+
+  # The model must actually be loaded in the workers, and its version must be
+  # visible as a metric. A worker with no model would pass a naive liveness
+  # check and then fail every chunk.
+  worker_addr=$(nomad_api /v1/service/batch-worker 2>/dev/null | jq -r '.[0] | "\(.Address):\(.Port)"' 2>/dev/null || true)
+  if [ -n "$worker_addr" ] && [ "$worker_addr" != "null:null" ]; then
+    model_line=$(in_guest curl -fsS "http://${worker_addr}/metrics" 2>/dev/null | grep '^model_info' | head -n 1 || true)
+    if printf '%s' "$model_line" | grep -q 'version="'; then
+      version=$(printf '%s' "$model_line" | sed -n 's/.*version="\([0-9a-f]\{12\}\).*/\1/p')
+      ok "workers report model_info version=${version}"
+    else
+      fail 'workers do not export model_info; the model version is unobservable'
+    fi
+  fi
+fi
+
+# --- fraud scorer -----------------------------------------------------------
+
+heading 'Fraud scorer'
+
+fraud_allocs=$(nomad_api /v1/job/fraud-consumer/allocations 2>/dev/null || printf '[]')
+fraud_running=$(printf '%s' "$fraud_allocs" | jq -r '[.[] | select(.ClientStatus=="running")] | length' 2>/dev/null || printf '0')
+
+if [ "${fraud_running:-0}" -eq 0 ]; then
+  note 'fraud-consumer is not deployed; run `make build && make deploy`'
+else
+  ok "fraud-consumer: ${fraud_running} allocation(s) running"
+
+  fraud_misplaced=$(printf '%s' "$fraud_allocs" | jq -r --argjson nodes "$nodes_json" \
+    '[.[] | select(.ClientStatus=="running") | .NodeName] as $names
+     | [$nodes[] | select(.NodeClass=="data") | .Name] as $data
+     | [$names[] | select(. as $n | $data | index($n))] | length' 2>/dev/null || printf '0')
+  if [ "${fraud_misplaced:-0}" -eq 0 ]; then
+    ok 'fraud-consumer allocations are on compute nodes only'
+  else
+    fail "${fraud_misplaced} fraud-consumer allocation(s) landed on the data node"
+  fi
+
+  if curl -fsS -m 5 "${TRAEFIK_API}/api/http/routers" 2>/dev/null \
+       | jq -e '.[] | select(.name | startswith("fraud@"))' >/dev/null 2>&1; then
+    ok 'fraud route discovered by Traefik from service tags'
+  else
+    fail 'no fraud route in Traefik; the service tags are not being discovered'
+  fi
+
+  code=$(curl -s -o /dev/null -m 5 -w '%{http_code}' http://127.0.0.1:8080/fraud/readyz 2>/dev/null || printf '000')
+  if [ "$code" = "200" ]; then
+    ok 'fraud-consumer /readyz answers 200 through Traefik'
+  else
+    fail "fraud-consumer /readyz through Traefik returned ${code}"
+  fi
+
+  metrics=$(curl -fsS -m 5 http://127.0.0.1:8080/fraud/metrics 2>/dev/null || printf '')
+  if printf '%s' "$metrics" | grep -q 'fraud_consumer_lag_entries'; then
+    ok 'fraud_consumer_lag_entries is exported'
+  else
+    fail 'fraud_consumer_lag_entries is missing from /metrics'
+  fi
+  if printf '%s' "$metrics" | grep -q 'model_info'; then
+    version=$(printf '%s' "$metrics" | sed -n 's/.*model_info{[^}]*version="\([0-9a-f]\{12\}\).*/\1/p' | head -n 1)
+    ok "fraud-consumer reports model_info version=${version:-present}"
+  else
+    fail 'fraud-consumer does not export model_info'
+  fi
+
+  producer_ok=$(nomad_api /v1/job/fraud-producer 2>/dev/null | jq -r '.ParameterizedJob != null' 2>/dev/null || printf 'false')
+  if [ "$producer_ok" = "true" ]; then
+    ok 'fraud-producer is registered as a parameterized batch job'
+  else
+    fail 'fraud-producer is not registered; `make replay` cannot dispatch'
+  fi
+fi
+
 # --- result -----------------------------------------------------------------
 
 heading 'Result'

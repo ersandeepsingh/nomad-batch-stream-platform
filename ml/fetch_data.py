@@ -96,6 +96,49 @@ def fetch_card_transactions(force: bool) -> None:
         df.to_parquet(path, index=False)
         log(f"wrote {path.relative_to(REPO_ROOT)}: {len(df):,} rows, {len(df.columns)} columns")
 
+    write_replay_csv(force)
+
+
+def write_replay_csv(force: bool) -> None:
+    """Emit the replay file the Go producer reads.
+
+    Go has no convenient Parquet reader, so the columns the producer needs are
+    written out as CSV here.
+
+    Note that `is_fraud` IS included. That is deliberate: the brief requires the
+    producer itself to strip the label from what it publishes, so the producer
+    has to be handed a file that still contains it. Stripping the column here
+    would move that responsibility into a Python data-prep step and make the
+    guarantee unverifiable from the producer's code.
+
+    Rows are sorted by unix_time because that is the replay clock — the
+    producer replays in event order at wall-clock, Nx, or max speed.
+    """
+    import pandas as pd
+
+    replay_path = DATA_DIR / "card_replay.csv"
+    if already_present(replay_path, force):
+        return
+
+    columns = [
+        "trans_num", "unix_time", "cc_num", "amt", "category", "merchant",
+        "city_pop", "lat", "long", "merch_lat", "merch_long", "is_fraud",
+    ]
+
+    frames = []
+    for name in ("card_train.parquet", "card_test.parquet"):
+        p = DATA_DIR / name
+        if p.exists():
+            frames.append(pd.read_parquet(p, columns=columns))
+
+    if not frames:
+        log("no card parquet files present; skipping replay CSV")
+        return
+
+    df = pd.concat(frames).sort_values("unix_time", kind="stable")
+    df.to_csv(replay_path, index=False)
+    log(f"wrote {replay_path.relative_to(REPO_ROOT)}: {len(df):,} rows in unix_time order")
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)

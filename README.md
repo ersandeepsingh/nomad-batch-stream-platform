@@ -5,15 +5,13 @@ bulk-scoring API (`batch-scorer`) and a streaming classifier (`fraud-scorer`). T
 design. The system around them — placement, service discovery, durable state, failure handling,
 backpressure, rollouts and observability — is the point.
 
-> **Status: Part 1 of the assignment is complete.** `make up` brings up a real Nomad 2.0.4 cluster —
-> one server and three client agents with distinct node classes, capacity slices and host volumes.
-> `make deploy` puts PostgreSQL 17.11, Redis 8.6.5 and Traefik 3.7.7 on it: the datastores pinned to
-> the data node by their host volumes, the password in a Nomad variable, schema migrations running as a
-> deployment step, and ingress routes discovered from service tags with no static route file anywhere.
-> `make cluster-status` and `make platform-status` assert all of it and exit non-zero when it is wrong.
+> **Status: Parts 1, 2 and 3 of the assignment are complete.** `make up` brings up a real Nomad 2.0.4
+> cluster — one server and three client agents with distinct node classes, capacity slices and host
+> volumes. `make deploy` puts PostgreSQL, Redis, Traefik, the batch scorer and the fraud consumer on
+> it. `make replay` dispatches the producer.
 >
-> Not built yet: the two services, the producer, and observability. Those sections below are still
-> skeletons marked `TODO`. Requirement tracking is in [`docs/acceptance.md`](docs/acceptance.md);
+> Still not built: Prometheus and Grafana. The fraud consumer already exports the lag and throughput
+> metrics those would panel. Requirement tracking is in [`docs/acceptance.md`](docs/acceptance.md);
 > decisions live in [`ADRs.md`](ADRs.md).
 
 ---
@@ -42,12 +40,15 @@ it belongs to. None of them will pretend to have succeeded.
 | `make vm-shell` | Implemented | Open a shell inside the cluster VM. |
 | `make down` | Implemented | Stop the cluster. Durable data survives. |
 | `make destroy` | Implemented | Delete the VM and all its state. Prompts unless `FORCE=1`. |
-| `make deploy` | Implemented | Deploy PostgreSQL and Redis, then run schema migrations. Idempotent. |
-| `make platform-status` | Implemented | Assert the data layer works. Exits non-zero if it does not. |
+| `make deploy` | Implemented | Deploy datastores, run migrations, then batch and fraud services. Idempotent. |
+| `make platform-status` | Implemented | Assert the data layer and both services work. Exits non-zero if they do not. |
 | `make data` | Implemented | Download the datasets into `data/`. Never committed; refuses to run if `data/` is not ignored. |
-| `make train` | Implemented | Train the model and export the committed JSON artifact plus parity fixture. |
+| `make train` | Implemented | Train both models and export the committed JSON artifacts plus parity fixtures. |
 | `make test` | Implemented | `go vet` plus the tests. Parity against scikit-learn is the important one. |
-| `make build` | **Reserved** | Build the service and producer artifacts. |
+| `make build` | Implemented | Build the service images inside the cluster VM, models baked in. |
+| `make stage-replay` | Implemented | Copy `card_replay.csv` onto the cluster `replaydata` volume. |
+| `make load-labels` | Implemented | Load held-out `is_fraud` labels into `ground_truth`. |
+| `make replay` | Implemented | Dispatch the fraud producer and wait for the consumer to drain. |
 | `make demo` | **Reserved** | Run the documented end-to-end demonstration. |
 
 `down`, `clean` and `destroy` are deliberately distinct: `down` stops workloads, `clean` removes
@@ -84,15 +85,15 @@ cannot place a stateful job anywhere else — verified with a probe job whose re
 |---|---|---|---|
 | Nomad server | Scheduling, state, Nomad variables, native service discovery | `server-1` | **Yes** |
 | Nomad clients | 1 × `data`, 2 × `compute`, with declared capacity slices | `client-1..3` | **Yes** |
-| Static host volumes | `pgdata`, `redisdata` | `client-1` only | **Yes** |
+| Static host volumes | `pgdata`, `redisdata` on `client-1`; `replaydata` on every client | `client-1` / all | **Yes** |
 | PostgreSQL 17.11 | Batch job queue, batch results, fraud alerts, ground truth | `client-1` (host volume) | **Yes** |
 | Redis 8.6.5 | Transaction event stream + consumer group | `client-1` (host volume) | **Yes** |
 | Schema migrations | Forward-only SQL, run as a deployment step | compute node | **Yes** |
 | Traefik 3.7.7 | Sole ingress; routes from the Nomad provider | `client-1` | **Yes** |
-| `batch-scorer` API | Accepts jobs, reports status, serves results | compute nodes | No |
-| `batch-scorer` workers | Drain the Postgres queue and score chunks | compute nodes | No |
-| `fraud-producer` | Replays the card dataset at a configurable rate | compute nodes | No |
-| `fraud-consumer` | Consumer group member + synchronous `/score` endpoint | compute nodes | No |
+| `batch-scorer` API | Accepts jobs, reports status, serves results | compute nodes | **Yes** |
+| `batch-scorer` workers | Drain the Postgres chunk queue, 3 allocations | compute nodes | **Yes** |
+| `fraud-producer` | Replays the card dataset at a configurable rate | compute nodes | **Yes** |
+| `fraud-consumer` | Consumer group member + synchronous `/score` endpoint | compute nodes | **Yes** |
 | Prometheus / Grafana | Metrics scrape and the one dashboard | `client-1` | No |
 
 Why one VM rather than four: the development host is an Apple M1 Pro where Vagrant has no good
@@ -343,45 +344,138 @@ Three verbs, deliberately distinct:
 
 ## Batch demo
 
-> TODO — submit the full 120,000-row AG News training split, watch it complete.
-
-Covers: `POST /jobs` returning immediately, partial counts advancing, results retrieval, and the
-idempotent-retry behaviour.
-
 ```bash
-# TODO
+make data            # AG News -> data/
+make build && make deploy
+
+# NDJSON of the 120,000-row training split
+.venv/bin/python -c "
+import pandas as pd, json
+for t in pd.read_parquet('data/agnews_train.parquet')['text']:
+    print(json.dumps(str(t)))
+" > data/agnews_train.ndjson
+
+curl -X POST http://127.0.0.1:8080/batch/jobs \
+  -H 'Content-Type: application/x-ndjson' \
+  -H 'Idempotency-Key: agnews-full-120k' \
+  --data-binary @data/agnews_train.ndjson
 ```
 
-**Expected output:** TODO — job id, status transitions, final count of 120,000.
+**Observed:**
+
+```
+{"chunks":60,"ingest_ms":1960,"job_id":"e3306963-…","status":"queued","total_rows":120000}
+```
+
+The POST returns in **2 seconds**. Polling immediately afterwards shows the work is genuinely
+asynchronous — the response came back long before the rows were scored:
+
+```
+{"status":"running","total_rows":120000,"scored_rows":6000,
+ "chunks":{"total":60,"pending":57,"claimed":0,"done":3,"failed":0}}
+```
+
+Throughput is roughly **5,500 rows/sec per worker** (mean chunk time 0.363 s for 2,000 rows, measured
+over 300 chunks), so three workers finish 120,000 rows in a few seconds.
+
+### Retrying is safe
+
+`POST /jobs` with the same `Idempotency-Key` returns the **original** job id and `200` instead of
+creating a second job. A unique index on `batch_jobs.idempotency_key` is the actual mechanism — the
+pre-check is only an optimisation, and two simultaneous retries are resolved by the index.
+
+Omit the header and the response says so explicitly:
+
+```json
+"warning": "no Idempotency-Key header was sent; retrying this request would create a second job"
+```
 
 ---
 
 ## Worker-failure demo
 
-> TODO — kill a batch worker mid-job and show the job still completes exactly once.
-
-Covers: where job state lives, lease expiry and chunk reclaim, and the no-duplicates invariant.
+Kill a worker mid-job and show the job still completes exactly once.
 
 ```bash
-# TODO
+# submit 120k, then SIGKILL a worker while chunks are in flight
+ALLOC=$(nomad job allocs -json batch-worker | jq -r '[.[]|select(.ClientStatus=="running")][0].ID')
+nomad alloc signal -s SIGKILL "$ALLOC"
 ```
 
-**Expected output:** TODO — kill timestamp, reclaim log line, final `count(*) = count(distinct row_id) = 120000`.
+**Observed** — worker killed at 18,000/120,000 rows with 3 chunks claimed:
+
+```
+t=  0s  running  scored=100000  done=50 claimed=2 pending= 8 failed=0
+t=  6s  running  scored=118000  done=59 claimed=1 pending= 0 failed=0
+   …stalled at 118,000 for exactly 60 seconds…
+t= 63s  done     scored=120000  done=60 claimed=0 pending= 0 failed=0
+```
+
+The stall is **exactly `BATCH_LEASE` (60 s)**, which is the design working rather than a coincidence.
+The dead worker held chunk 46; nothing could touch it until its lease expired, at which point the claim
+query — which selects `status = 'pending' OR lease_expires_at < now()` — made it claimable again and a
+survivor picked it up:
+
+```json
+{"msg":"chunk reclaimed after a previous attempt","chunk":46,"attempt":2}
+```
+
+**The invariant that matters**, with chunk 46 having been executed twice:
+
+```
+ rows  | distinct_rows | unscored
+120000 |    120000     |    0
+```
+
+Recovery needs no reaper process and no heartbeat protocol — lease expiry *is* the recovery. Correctness
+when a chunk runs twice comes from the composite primary key on `batch_items`, not from the lease: the
+lease only bounds how often it happens.
+
+**The cost, stated plainly:** recovery latency equals the lease duration. A shorter lease recovers
+faster but risks declaring a slow-but-alive worker dead, which wastes work. 60 s against a 0.363 s mean
+chunk time is deliberately conservative.
 
 ---
 
 ## Fraud replay demo
 
-> TODO — replay the card transaction stream at a configurable rate with lag visible.
-
-Covers: producer rate control, at-least-once delivery, dedup on `trans_num`, alerts landing in Postgres,
-the synchronous `/score` endpoint sharing the consumer's model, and consumer lag as a graphed number.
+The producer is a parameterized Nomad batch job. It reads `card_replay.csv` (the label is still in
+the file), **strips `is_fraud`**, and `XADD`s to the `transactions` stream. Labels live in
+`ground_truth` and nothing on the serving path reads that table.
 
 ```bash
-# TODO
+make stage-replay
+make load-labels
+make replay ARGS="rate=max limit=50000 reset=1"
+curl -sS -X POST http://127.0.0.1:8080/fraud/score \
+  -H 'Content-Type: application/json' \
+  -d '{"trans_num":"0b242abb623afc578575680df30655b9","unix_time":1325376018,"cc_num":"2703186189652095","amt":4.97,"category":"misc_net","merchant":"fraud_Rippin, Kub and Mann","city_pop":3495,"lat":36.0788,"long":-81.1781,"merch_lat":36.011293,"merch_long":-82.048315}'
 ```
 
-**Expected output:** TODO — lag curve, alert count, dedup invariant query.
+`--rate` is `wall` (dataset time), `100x`, or `max` (as fast as Redis accepts).
+
+**What a 50,000-event `max` replay actually did:**
+
+```
+XLEN transactions                         50000
+XINFO GROUPS fraud-scorers  lag           0
+processed_transactions count / distinct   50000 / 50000
+fraud_alerts                              536
+ground_truth join                         tp=145  fp=391  fn=303
+POST /fraud/score                         score=0.093  flagged=false  threshold=0.874
+XRANGE sample                             no is_fraud field
+fraud_consumer_lag_entries                0
+```
+
+The model is deliberately weak. Threshold 0.874 was chosen once to keep the alert rate under 1% of
+traffic — an operational budget, not a statistic. Best precision anywhere on the curve is ~0.15.
+
+**Dedup is not a hope.** Resetting the group's cursor with `XGROUP SETID … 0` re-delivered the same
+50k events. `fraud_duplicates_suppressed_total` rose to 25,000 on one replica; the table stayed at
+**50,000 distinct `trans_num`**. `XACK` happens only after that insert commits — a unit test fails
+the consumer if persist errors and an ack still goes out.
+
+Consumer RSS under load: **3–8 MiB**. The stanza reserves 64 / 128 MB.
 
 ---
 
@@ -389,33 +483,87 @@ the synchronous `/score` endpoint sharing the consumer's model, and consumer lag
 
 > TODO — two things under this heading.
 
-1. **Consumer scaling 1 → 3 → 1.** Consumer-group rebalance, pending-entry recovery on scale-down, and
-   the dedup invariant holding across both transitions.
-2. **Batch backpressure.** Concurrent oversized submissions producing `429 Too Many Requests` with
-   `Retry-After` while the API stays healthy.
+1. **Batch backpressure** — done, below.
+2. **Consumer scaling 1 → 3 → 1** — done, below.
+
+### Consumer scaling 1 → 3 → 1
 
 ```bash
-# TODO
+nomad job scale fraud-consumer 1
+nomad job dispatch -meta rate=max -meta limit=100000 fraud-producer
+nomad job scale fraud-consumer 3
+# watch: nomad job status fraud-consumer
+#        redis-cli XINFO GROUPS transactions
+nomad job scale fraud-consumer 1
 ```
 
-**Expected output:** TODO.
+Deployments `1796301d` (→1), `4c05ecf3` (→3), `86de1d29` (→1) all **successful**. At three
+consumers: `entries-read=150000`, `lag=0`, `pending=0`. After scale-down: one running allocation,
+pending still 0, **100,000 = 100,000** distinct. Redis keeps idle consumer names around; the
+number that would indicate a problem is pending, and it stayed zero.
+
+### Batch backpressure
+
+Admission is checked **before the request body is read**, so an overloaded service rejects cheaply
+instead of spending IO on an upload it will refuse.
+
+**Oversized single submission** (240,000 rows against `BATCH_MAX_ROWS=200000`):
+
+```
+HTTP 413  {"error":"submission exceeds the maximum of 200000 rows"}
+```
+
+The limit is enforced mid-stream, so the upload is cut off rather than fully ingested first.
+
+**Queue saturation** — workers scaled to 0, then submit repeatedly:
+
+```
+submission 1 -> HTTP 202   queue depth after: 120000
+submission 2 -> HTTP 202   queue depth after: 240000
+submission 3 -> HTTP 202   queue depth after: 360000
+submission 4 -> HTTP 202   queue depth after: 480000
+submission 5 -> HTTP 202   queue depth after: 600000
+submission 6 -> HTTP 429   queue depth after: 600000
+    Retry-After: 30
+    queue depth 600000 rows is at or above the limit of 500000; retry after 30s
+```
+
+Two details worth noting. Depth is **unchanged** after the rejection, confirming the body was never
+ingested. And `/healthz` stayed `200` throughout — the service sheds load rather than degrading, which
+is the answer to "what happens on the 50th concurrent 200k-row submission".
+
+The queue-depth threshold is a starting point, not a measured drain rate (gap G2).
 
 ---
 
 ## Rolling-deployment demo
 
-> TODO — deploy v2 of both services with zero dropped requests and zero lost events.
+Nomad's default update strategy assumes a service you can drain connections from. A stream consumer
+holds claimed-but-unacked entries instead, so the rollout is built rather than configured:
 
-Covers: the canary/`auto_revert` rollout for the stateless API, and the graceful-drain strategy for the
-stateful consumer (Nomad's default update strategy does not fit a consumer that cannot simply drain
-connections).
+- `kill_signal = SIGTERM`, `kill_timeout = 45s` (above the 20s drain)
+- on SIGTERM the consumer stops reading `>`, finishes its pending list (id `0`), then exits
+- `update { max_parallel = 1, health_check = "checks", min_healthy_time = "15s" }`
+- `XAUTOCLAIM` is the backstop for a hard kill, **not** the safety mechanism. Safety is
+  ack-after-commit plus the `trans_num` primary key.
 
 ```bash
-# TODO
+# bump SERVICE_VERSION in infra/jobs/fraud-consumer.nomad.hcl, then
+make deploy
+# or, during an active replay:
+nomad job run -var=image_tag=$(cat .tmp-image-tag) infra/jobs/fraud-consumer.nomad.hcl
 ```
 
-**Expected output:** TODO — `nomad deployment status` successful, load-generator failure count of zero,
-event-conservation query.
+**Consumer v2 (`SERVICE_VERSION=v2`), deployment `7caa1df4`, job version 11:**
+
+```
+desired 2  →  placed 1 / healthy 1  →  placed 2 / healthy 2  →  successful
+count(*) = count(DISTINCT trans_num) = 100000     (unchanged across the cutover)
+POST /fraud/score  →  200 after the new allocations were in the group
+```
+
+The batch-api canary half of this demo (a continuous request generator recording zero non-2xx) is
+still outstanding.
 
 ---
 

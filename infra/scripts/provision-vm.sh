@@ -149,6 +149,10 @@ create_directories() {
   sudo install -d -o root -g root -m 0777 "${NOMAD_VOLUME_DIR}/pgdata"
   sudo install -d -o root -g root -m 0777 "${NOMAD_VOLUME_DIR}/redisdata"
 
+  # Replay dataset for the fraud producer. World-readable rather than
+  # world-writable: the producer mounts it read-only.
+  sudo install -d -o root -g root -m 0755 "${NOMAD_VOLUME_DIR}/replaydata"
+
   log "directories ready"
 }
 
@@ -207,9 +211,52 @@ start_agents() {
   log "server has a leader: $(curl -fsS http://127.0.0.1:4646/v1/status/leader)"
 
   for i in $CLIENTS; do
-    log "starting nomad-client@${i}"
-    sudo systemctl enable --now "nomad-client@${i}.service"
+    if sudo systemctl is-active --quiet "nomad-client@${i}.service"; then
+      # Already running: restart so a newly declared host volume (replaydata)
+      # is fingerprinted. enable --now is a no-op on an active unit and would
+      # leave the scheduler believing the volume does not exist.
+      log "restarting nomad-client@${i} to apply config"
+      sudo systemctl restart "nomad-client@${i}.service"
+    else
+      log "starting nomad-client@${i}"
+      sudo systemctl enable --now "nomad-client@${i}.service"
+    fi
   done
+}
+
+# --- 7. scheduler configuration --------------------------------------------
+#
+# Memory oversubscription is OFF by default, and with it off Nomad silently
+# ignores every `memory_max` in every jobspec — `nomad job validate` warns, but
+# a running job gives no indication. Tasks then get hard-capped at their
+# reservation and are OOM-killed on a burst that the jobspec explicitly allowed
+# for.
+#
+# It is enabled here because this cluster is memory-constrained: the compute
+# nodes have ~1950 MB each, so reserving worst-case headroom permanently would
+# waste most of it. Oversubscription lets a worker reserve 256 MB and burst to
+# 384 MB, with the reservation being what the scheduler packs against.
+#
+# This is a runtime API setting rather than agent config, so it must be applied
+# after the server has a leader — which is why it lives here and not in an .hcl.
+
+configure_scheduler() {
+  log "enabling memory oversubscription (otherwise memory_max is ignored)"
+
+  local current
+  current=$(sudo "$NOMAD_BIN" operator scheduler get-config -json 2>/dev/null \
+    | grep -o '"MemoryOversubscriptionEnabled":[^,}]*' | cut -d: -f2 | tr -d ' ' || true)
+
+  if [ "$current" = "true" ]; then
+    log "memory oversubscription already enabled"
+    return 0
+  fi
+
+  if sudo "$NOMAD_BIN" operator scheduler set-config -memory-oversubscription=true >/dev/null 2>&1; then
+    log "memory oversubscription enabled"
+  else
+    log "WARNING: could not enable memory oversubscription; memory_max will be ignored"
+  fi
 }
 
 main() {
@@ -221,6 +268,7 @@ main() {
   install_configs
   validate_configs
   start_agents
+  configure_scheduler
   log "provisioning complete"
 }
 

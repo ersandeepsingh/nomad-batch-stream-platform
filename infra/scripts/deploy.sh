@@ -87,13 +87,67 @@ stage_deploy_files() {
 
 run_job() {
   local name="$1"
+  shift
+
+  # Plain string, not an array. Bash 3.2 — the macOS version this project
+  # targets — treats "${arr[*]}" on an empty array as an unbound variable
+  # under `set -u`, so the array form fails on exactly the jobs that take no
+  # extra flags.
+  local extra="$*"
+
   info "submitting ${name}"
   in_guest bash -c "
     set -euo pipefail
     export NOMAD_ADDR=http://127.0.0.1:4646
     cd '${GUEST_DEPLOY_DIR}/infra/jobs'
-    nomad job run -detach '${name}.nomad.hcl'
+    nomad job run -detach ${extra} '${name}.nomad.hcl'
   " >/dev/null
+}
+
+# The service jobs need the image tag `make build` produced. Deploying them
+# without a built image would fail at pull time with a confusing error, so
+# they are skipped with an explicit message instead.
+image_tag() {
+  [ -f "${REPO_ROOT}/.tmp-image-tag" ] || return 1
+  tr -d '[:space:]' < "${REPO_ROOT}/.tmp-image-tag"
+}
+
+deploy_services() {
+  local tag
+  if ! tag=$(image_tag) || [ -z "$tag" ]; then
+    heading 'Services'
+    warn 'no image tag found; skipping batch-api and batch-worker'
+    warn 'run `make build` first to deploy the services'
+    return 0
+  fi
+
+  if ! in_guest sudo docker image inspect "batch-scorer:${tag}" >/dev/null 2>&1; then
+    heading 'Services'
+    warn "image batch-scorer:${tag} is not present in the cluster; run \`make build\`"
+    return 0
+  fi
+
+  heading "Batch scorer (image batch-scorer:${tag})"
+  run_job batch-api "-var=image_tag=${tag}"
+  wait_for_service_health batch-api 180
+
+  run_job batch-worker "-var=image_tag=${tag}"
+  wait_for_service_health batch-worker 180
+
+  if ! in_guest sudo docker image inspect "fraud-scorer:${tag}" >/dev/null 2>&1; then
+    warn "image fraud-scorer:${tag} is not present; skipping the fraud services"
+    return 0
+  fi
+
+  heading "Fraud scorer (image fraud-scorer:${tag})"
+  run_job fraud-consumer "-var=image_tag=${tag}"
+  wait_for_service_health fraud-consumer 180
+
+  # The producer is parameterized: registering it makes it dispatchable, it
+  # does not start a replay. Replays are triggered explicitly with
+  # `nomad job dispatch`.
+  run_job fraud-producer "-var=image_tag=${tag}"
+  ok 'fraud-producer registered (dispatch it to start a replay)'
 }
 
 # Wait until every check on a service job reports success. Waiting on
@@ -251,7 +305,11 @@ main() {
   run_job traefik
   wait_for_service_health traefik 120
 
+  # Migrations run before the services start, so the schema is always at
+  # least as new as the code that depends on it.
   run_migrations
+
+  deploy_services
 
   heading 'Deployed'
   "${script_dir}/platform-status.sh"

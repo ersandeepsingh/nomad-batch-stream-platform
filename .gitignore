@@ -39,3 +39,6 @@ coverage/
 
 # Logs
 *.log
+
+# Image tag recorded by `make build`
+.tmp-image-tag

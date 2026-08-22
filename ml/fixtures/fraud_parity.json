@@ -1,0 +1,2808 @@
+{
+  "cases": [
+    {
+      "event": {
+        "amt": 701.81,
+        "category": "misc_net",
+        "city_pop": 71335,
+        "lat": 30.459,
+        "long": -90.9027,
+        "merch_lat": 30.652786,
+        "merch_long": -90.206798,
+        "trans_num": "720905fa777ec90291cfd002fd12d67f",
+        "unix_time": 1371859600
+      },
+      "expected_score": 0.8764642565538271
+    },
+    {
+      "event": {
+        "amt": 170.52,
+        "category": "shopping_pos",
+        "city_pop": 828,
+        "lat": 43.1699,
+        "long": -72.8515,
+        "merch_lat": 43.7397,
+        "merch_long": -72.898703,
+        "trans_num": "27c4827fe6984978d9f82e77475cf8b3",
+        "unix_time": 1372156751
+      },
+      "expected_score": 0.5506625772915796
+    },
+    {
+      "event": {
+        "amt": 11.25,
+        "category": "misc_net",
+        "city_pop": 343,
+        "lat": 43.7557,
+        "long": -97.5936,
+        "merch_lat": 42.991213,
+        "merch_long": -97.915261,
+        "trans_num": "01bea19c7ac3a238805c9466a4557f41",
+        "unix_time": 1372399196
+      },
+      "expected_score": 0.15854600458625562
+    },
+    {
+      "event": {
+        "amt": 993.55,
+        "category": "shopping_net",
+        "city_pop": 736284,
+        "lat": 38.2507,
+        "long": -85.7476,
+        "merch_lat": 38.188666,
+        "merch_long": -86.542169,
+        "trans_num": "9ca9e0b00e42cf6ca60957bf5bff7419",
+        "unix_time": 1372633472
+      },
+      "expected_score": 0.9151480578210216
+    },
+    {
+      "event": {
+        "amt": 1.51,
+        "category": "entertainment",
+        "city_pop": 1758,
+        "lat": 32.955,
+        "long": -92.587,
+        "merch_lat": 32.743314,
+        "merch_long": -92.261481,
+        "trans_num": "0bf3385ec9cc1c2cbcfc86aa97cc5ce0",
+        "unix_time": 1372795835
+      },
+      "expected_score": 0.013733395237326314
+    },
+    {
+      "event": {
+        "amt": 349.74,
+        "category": "grocery_pos",
+        "city_pop": 8333,
+        "lat": 34.1832,
+        "long": -81.5324,
+        "merch_lat": 33.595316,
+        "merch_long": -81.34936,
+        "trans_num": "641d2681ddc413095cd3053900738738",
+        "unix_time": 1372933730
+      },
+      "expected_score": 0.7900794055511845
+    },
+    {
+      "event": {
+        "amt": 26.08,
+        "category": "misc_pos",
+        "city_pop": 313,
+        "lat": 38.0828,
+        "long": -76.3477,
+        "merch_lat": 39.048995,
+        "merch_long": -76.415337,
+        "trans_num": "d5a4511b131d6301c152648960983ae0",
+        "unix_time": 1373038536
+      },
+      "expected_score": 0.3277082909657301
+    },
+    {
+      "event": {
+        "amt": 206.17,
+        "category": "grocery_pos",
+        "city_pop": 6951,
+        "lat": 42.9147,
+        "long": -83.4845,
+        "merch_lat": 42.56798,
+        "merch_long": -83.63052900000001,
+        "trans_num": "f250c4833c099860f307503c589a25d3",
+        "unix_time": 1373161731
+      },
+      "expected_score": 0.7024345731674626
+    },
+    {
+      "event": {
+        "amt": 75.45,
+        "category": "food_dining",
+        "city_pop": 333497,
+        "lat": 33.9659,
+        "long": -80.9355,
+        "merch_lat": 34.500948,
+        "merch_long": -80.02256899999999,
+        "trans_num": "fe3930beff7e0b1721070cdf6a5489af",
+        "unix_time": 1373239178
+      },
+      "expected_score": 0.28040696657717556
+    },
+    {
+      "event": {
+        "amt": 309.7,
+        "category": "grocery_pos",
+        "city_pop": 295,
+        "lat": 45.7084,
+        "long": -101.1546,
+        "merch_lat": 45.027484,
+        "merch_long": -101.388104,
+        "trans_num": "275321908f279f69e165b8414afd1c73",
+        "unix_time": 1373251869
+      },
+      "expected_score": 0.7646709561137466
+    },
+    {
+      "event": {
+        "amt": 7.11,
+        "category": "grocery_net",
+        "city_pop": 7332,
+        "lat": 35.3757,
+        "long": -77.4193,
+        "merch_lat": 35.971831,
+        "merch_long": -77.744863,
+        "trans_num": "8c24f97d5e17372fcf2fc5ddcf6b1190",
+        "unix_time": 1373331131
+      },
+      "expected_score": 0.12504198614854045
+    },
+    {
+      "event": {
+        "amt": 172.25,
+        "category": "personal_care",
+        "city_pop": 269,
+        "lat": 41.5686,
+        "long": -83.3632,
+        "merch_lat": 40.944195,
+        "merch_long": -84.223311,
+        "trans_num": "3684ec0fdea5f830b9dd72979dc42c58",
+        "unix_time": 1373467100
+      },
+      "expected_score": 0.6389339612223689
+    },
+    {
+      "event": {
+        "amt": 837.54,
+        "category": "shopping_pos",
+        "city_pop": 142,
+        "lat": 40.6267,
+        "long": -96.7456,
+        "merch_lat": 41.10998,
+        "merch_long": -95.958421,
+        "trans_num": "be5bf8bf2eb0572daa8b4135d26590b8",
+        "unix_time": 1373488715
+      },
+      "expected_score": 0.8291246214274212
+    },
+    {
+      "event": {
+        "amt": 134.52,
+        "category": "home",
+        "city_pop": 2870,
+        "lat": 33.4783,
+        "long": -90.5142,
+        "merch_lat": 34.006043,
+        "merch_long": -90.510529,
+        "trans_num": "b1c04dec39f1494ab3562aa82bfb2bd4",
+        "unix_time": 1373645608
+      },
+      "expected_score": 0.3013850569911477
+    },
+    {
+      "event": {
+        "amt": 10.1,
+        "category": "home",
+        "city_pop": 4074,
+        "lat": 34.5091,
+        "long": -92.4828,
+        "merch_lat": 35.078489000000005,
+        "merch_long": -91.596735,
+        "trans_num": "1be6fcd0aa1fb44d371669dae01dc5ab",
+        "unix_time": 1373752728
+      },
+      "expected_score": 0.04576928454307114
+    },
+    {
+      "event": {
+        "amt": 139.84,
+        "category": "food_dining",
+        "city_pop": 10717,
+        "lat": 42.958,
+        "long": -77.3083,
+        "merch_lat": 42.863033,
+        "merch_long": -76.962416,
+        "trans_num": "4a8cff218356d3998cdc03780b65aaca",
+        "unix_time": 1373759874
+      },
+      "expected_score": 0.3896328143909791
+    },
+    {
+      "event": {
+        "amt": 54.15,
+        "category": "home",
+        "city_pop": 95015,
+        "lat": 42.9993,
+        "long": -88.2196,
+        "merch_lat": 43.69602,
+        "merch_long": -88.361492,
+        "trans_num": "9f24087d73be8b6f5197aea125f17e09",
+        "unix_time": 1373824297
+      },
+      "expected_score": 0.16954992592133394
+    },
+    {
+      "event": {
+        "amt": 5.94,
+        "category": "personal_care",
+        "city_pop": 239,
+        "lat": 42.0737,
+        "long": -78.0594,
+        "merch_lat": 41.398416999999995,
+        "merch_long": -79.00591800000001,
+        "trans_num": "5beafc26cd461be0c9451f07c62e189e",
+        "unix_time": 1374063278
+      },
+      "expected_score": 0.0943014898183535
+    },
+    {
+      "event": {
+        "amt": 4.38,
+        "category": "shopping_pos",
+        "city_pop": 3096,
+        "lat": 44.8605,
+        "long": -85.8138,
+        "merch_lat": 44.506253,
+        "merch_long": -84.944122,
+        "trans_num": "db45839c383cd5760713223c702388ac",
+        "unix_time": 1374105011
+      },
+      "expected_score": 0.05587322113718061
+    },
+    {
+      "event": {
+        "amt": 5.56,
+        "category": "shopping_net",
+        "city_pop": 1271,
+        "lat": 44.0577,
+        "long": -76.0196,
+        "merch_lat": 43.450911,
+        "merch_long": -76.77688,
+        "trans_num": "769c62d531814b62a7d1b033ecf4f9ac",
+        "unix_time": 1374136980
+      },
+      "expected_score": 0.10736397654702118
+    },
+    {
+      "event": {
+        "amt": 21.47,
+        "category": "health_fitness",
+        "city_pop": 5895,
+        "lat": 43.8065,
+        "long": -73.0882,
+        "merch_lat": 43.278838,
+        "merch_long": -72.729486,
+        "trans_num": "0d8226e0a136b254d29adc521acbf791",
+        "unix_time": 1374162013
+      },
+      "expected_score": 0.13955307235928233
+    },
+    {
+      "event": {
+        "amt": 60.37,
+        "category": "health_fitness",
+        "city_pop": 241,
+        "lat": 42.73,
+        "long": -104.7024,
+        "merch_lat": 41.789226,
+        "merch_long": -105.144922,
+        "trans_num": "9df11c85a1965a0876f49aa83d58d2c6",
+        "unix_time": 1374167115
+      },
+      "expected_score": 0.27447148301506014
+    },
+    {
+      "event": {
+        "amt": 218.12,
+        "category": "home",
+        "city_pop": 3495,
+        "lat": 36.0788,
+        "long": -81.1781,
+        "merch_lat": 35.411375,
+        "merch_long": -81.649807,
+        "trans_num": "3007437b564425168be435037bf1d958",
+        "unix_time": 1374267721
+      },
+      "expected_score": 0.3978251499600141
+    },
+    {
+      "event": {
+        "amt": 9.09,
+        "category": "travel",
+        "city_pop": 42817,
+        "lat": 45.4093,
+        "long": -122.6847,
+        "merch_lat": 45.517912,
+        "merch_long": -122.373091,
+        "trans_num": "7d55362d89494d73b0d06f749b766960",
+        "unix_time": 1374359581
+      },
+      "expected_score": 0.3290447795772243
+    },
+    {
+      "event": {
+        "amt": 952.53,
+        "category": "shopping_net",
+        "city_pop": 42817,
+        "lat": 45.4093,
+        "long": -122.6847,
+        "merch_lat": 46.359524,
+        "merch_long": -123.032119,
+        "trans_num": "8a30c1f1f5ad3b1cbdfae8644eed6201",
+        "unix_time": 1374371687
+      },
+      "expected_score": 0.9095198668290565
+    },
+    {
+      "event": {
+        "amt": 78.4,
+        "category": "health_fitness",
+        "city_pop": 110,
+        "lat": 44.6873,
+        "long": -104.4414,
+        "merch_lat": 44.955353,
+        "merch_long": -103.909993,
+        "trans_num": "d5475cc5d79cf4d5c5e200d07994b763",
+        "unix_time": 1374599475
+      },
+      "expected_score": 0.31935188298158346
+    },
+    {
+      "event": {
+        "amt": 80.68,
+        "category": "grocery_net",
+        "city_pop": 139650,
+        "lat": 28.1384,
+        "long": -80.6524,
+        "merch_lat": 28.862744,
+        "merch_long": -80.614023,
+        "trans_num": "e5bd1090b38e391565f161b79d66008c",
+        "unix_time": 1374666988
+      },
+      "expected_score": 0.5308228001696276
+    },
+    {
+      "event": {
+        "amt": 19.74,
+        "category": "grocery_net",
+        "city_pop": 687276,
+        "lat": 40.4308,
+        "long": -79.9205,
+        "merch_lat": 39.978085,
+        "merch_long": -79.138366,
+        "trans_num": "8a51c7a94d3402cfdc85407b1cc13d55",
+        "unix_time": 1374719475
+      },
+      "expected_score": 0.2566344818271686
+    },
+    {
+      "event": {
+        "amt": 1049.73,
+        "category": "shopping_net",
+        "city_pop": 3508,
+        "lat": 43.8967,
+        "long": -89.8219,
+        "merch_lat": 43.772485,
+        "merch_long": -89.738382,
+        "trans_num": "94e9546b5b0fbcf5a35990926f4757ea",
+        "unix_time": 1374876689
+      },
+      "expected_score": 0.9137068618758037
+    },
+    {
+      "event": {
+        "amt": 959.52,
+        "category": "shopping_net",
+        "city_pop": 3508,
+        "lat": 43.8967,
+        "long": -89.8219,
+        "merch_lat": 43.429133,
+        "merch_long": -89.626452,
+        "trans_num": "3ee1ef4b02d2ccf7a6bea2dce565d245",
+        "unix_time": 1374877219
+      },
+      "expected_score": 0.9073767285786416
+    },
+    {
+      "event": {
+        "amt": 16.78,
+        "category": "home",
+        "city_pop": 1304,
+        "lat": 42.7045,
+        "long": -74.3648,
+        "merch_lat": 43.432691,
+        "merch_long": -75.01437,
+        "trans_num": "0219d61bff485cad11457854797d3ff4",
+        "unix_time": 1374945669
+      },
+      "expected_score": 0.06681494606558777
+    },
+    {
+      "event": {
+        "amt": 269.01,
+        "category": "grocery_pos",
+        "city_pop": 13422,
+        "lat": 36.802,
+        "long": -87.8286,
+        "merch_lat": 37.736837,
+        "merch_long": -88.55758399999999,
+        "trans_num": "eb350561662132d769f4afc87edd8606",
+        "unix_time": 1374972490
+      },
+      "expected_score": 0.7507742314327542
+    },
+    {
+      "event": {
+        "amt": 337.94,
+        "category": "grocery_pos",
+        "city_pop": 2304,
+        "lat": 40.8618,
+        "long": -85.6067,
+        "merch_lat": 41.070091,
+        "merch_long": -84.86556,
+        "trans_num": "701b1244a9c242883d6b454bce6bd8a7",
+        "unix_time": 1375052412
+      },
+      "expected_score": 0.782384602678071
+    },
+    {
+      "event": {
+        "amt": 54.0,
+        "category": "kids_pets",
+        "city_pop": 6434,
+        "lat": 36.4539,
+        "long": -94.118,
+        "merch_lat": 35.657782,
+        "merch_long": -93.625058,
+        "trans_num": "37b726b83a04162bb3d2db8f554a8696",
+        "unix_time": 1375209078
+      },
+      "expected_score": 0.3354144140172745
+    },
+    {
+      "event": {
+        "amt": 1153.43,
+        "category": "shopping_net",
+        "city_pop": 116155,
+        "lat": 38.8856,
+        "long": -77.1802,
+        "merch_lat": 38.366676,
+        "merch_long": -77.210792,
+        "trans_num": "b27d09db88c8d5831b0179609c9c90e7",
+        "unix_time": 1375226410
+      },
+      "expected_score": 0.923192489439762
+    },
+    {
+      "event": {
+        "amt": 113.6,
+        "category": "grocery_pos",
+        "city_pop": 1263321,
+        "lat": 32.69,
+        "long": -96.9177,
+        "merch_lat": 32.032534000000005,
+        "merch_long": -97.349619,
+        "trans_num": "718cdeee9e0534a65e801c33f8650939",
+        "unix_time": 1375335449
+      },
+      "expected_score": 0.5992796083255528
+    },
+    {
+      "event": {
+        "amt": 576.18,
+        "category": "entertainment",
+        "city_pop": 5719,
+        "lat": 30.8985,
+        "long": -87.1332,
+        "merch_lat": 30.896216,
+        "merch_long": -87.942563,
+        "trans_num": "f38afd5fe97482756228e7a008051676",
+        "unix_time": 1375578008
+      },
+      "expected_score": 0.6289239447557051
+    },
+    {
+      "event": {
+        "amt": 2.28,
+        "category": "misc_net",
+        "city_pop": 43,
+        "lat": 31.3833,
+        "long": -95.0619,
+        "merch_lat": 31.271525,
+        "merch_long": -94.353494,
+        "trans_num": "be6b64868c147bbb881c25d4e252d5a2",
+        "unix_time": 1375582155
+      },
+      "expected_score": 0.05444877772554794
+    },
+    {
+      "event": {
+        "amt": 70.85,
+        "category": "entertainment",
+        "city_pop": 4512,
+        "lat": 39.6251,
+        "long": -82.7552,
+        "merch_lat": 39.909038,
+        "merch_long": -81.960722,
+        "trans_num": "66bd9753125c08f4eb556eaeddc64fbf",
+        "unix_time": 1375618216
+      },
+      "expected_score": 0.21262136851780813
+    },
+    {
+      "event": {
+        "amt": 49.0,
+        "category": "food_dining",
+        "city_pop": 753116,
+        "lat": 44.9913,
+        "long": -92.9487,
+        "merch_lat": 44.327438,
+        "merch_long": -92.902058,
+        "trans_num": "d212fe6ce057276b7204717474643434",
+        "unix_time": 1375633845
+      },
+      "expected_score": 0.21295611916463425
+    },
+    {
+      "event": {
+        "amt": 103.06,
+        "category": "shopping_net",
+        "city_pop": 5903,
+        "lat": 35.558,
+        "long": -77.2566,
+        "merch_lat": 34.807567999999996,
+        "merch_long": -76.398714,
+        "trans_num": "1f7ae9a450743e230de9d68288eb8abb",
+        "unix_time": 1375650125
+      },
+      "expected_score": 0.5827723933372363
+    },
+    {
+      "event": {
+        "amt": 855.28,
+        "category": "shopping_net",
+        "city_pop": 19090,
+        "lat": 30.8635,
+        "long": -87.7644,
+        "merch_lat": 31.563647999999997,
+        "merch_long": -87.106188,
+        "trans_num": "348e68dd4bf32d012aca5defceabd795",
+        "unix_time": 1375742315
+      },
+      "expected_score": 0.9005174418612825
+    },
+    {
+      "event": {
+        "amt": 615.95,
+        "category": "misc_net",
+        "city_pop": 14742,
+        "lat": 27.5517,
+        "long": -81.8074,
+        "merch_lat": 27.155671,
+        "merch_long": -82.14097,
+        "trans_num": "9a01576de3ec98ff84397b6305a6ec59",
+        "unix_time": 1375751799
+      },
+      "expected_score": 0.8611676992574097
+    },
+    {
+      "event": {
+        "amt": 1116.06,
+        "category": "shopping_net",
+        "city_pop": 4090,
+        "lat": 33.4044,
+        "long": -96.2238,
+        "merch_lat": 33.767247999999995,
+        "merch_long": -96.867737,
+        "trans_num": "09f470a01a7bd7ef009eb4d9dc1cd2ba",
+        "unix_time": 1375752191
+      },
+      "expected_score": 0.9181402070519702
+    },
+    {
+      "event": {
+        "amt": 186.76,
+        "category": "grocery_pos",
+        "city_pop": 8830,
+        "lat": 43.7893,
+        "long": -75.4156,
+        "merch_lat": 44.086289,
+        "merch_long": -76.222943,
+        "trans_num": "dc84f9ef88987080d98ccc12357dd09b",
+        "unix_time": 1375786038
+      },
+      "expected_score": 0.6848798002430673
+    },
+    {
+      "event": {
+        "amt": 104.81,
+        "category": "entertainment",
+        "city_pop": 753116,
+        "lat": 44.9913,
+        "long": -92.9487,
+        "merch_lat": 45.093885,
+        "merch_long": -92.995392,
+        "trans_num": "887d673f13a6ae9768c49a5846dae7b3",
+        "unix_time": 1375797814
+      },
+      "expected_score": 0.28734102374674775
+    },
+    {
+      "event": {
+        "amt": 101.26,
+        "category": "health_fitness",
+        "city_pop": 32891,
+        "lat": 24.6557,
+        "long": -81.3824,
+        "merch_lat": 24.175882,
+        "merch_long": -81.66105300000001,
+        "trans_num": "1958c68c2a454f77c7107972857425ef",
+        "unix_time": 1375889774
+      },
+      "expected_score": 0.3859061040638226
+    },
+    {
+      "event": {
+        "amt": 2.83,
+        "category": "shopping_net",
+        "city_pop": 409656,
+        "lat": 37.6395,
+        "long": -97.1714,
+        "merch_lat": 38.158582,
+        "merch_long": -98.102993,
+        "trans_num": "30198b7878397e9d739a35b3529cf073",
+        "unix_time": 1376056412
+      },
+      "expected_score": 0.07439528773791403
+    },
+    {
+      "event": {
+        "amt": 5.55,
+        "category": "personal_care",
+        "city_pop": 1577385,
+        "lat": 40.7699,
+        "long": -73.9511,
+        "merch_lat": 41.323044,
+        "merch_long": -74.069174,
+        "trans_num": "da9d30ad01ad7c3db52719be14152398",
+        "unix_time": 1376087912
+      },
+      "expected_score": 0.09905995850091943
+    },
+    {
+      "event": {
+        "amt": 131.71,
+        "category": "kids_pets",
+        "city_pop": 26120,
+        "lat": 33.6547,
+        "long": -97.1583,
+        "merch_lat": 34.292226,
+        "merch_long": -97.707866,
+        "trans_num": "d730f31048296a4287df55699d5e09ce",
+        "unix_time": 1376090701
+      },
+      "expected_score": 0.5270023905042369
+    },
+    {
+      "event": {
+        "amt": 7.85,
+        "category": "travel",
+        "city_pop": 3807,
+        "lat": 43.9742,
+        "long": -71.1503,
+        "merch_lat": 43.829252,
+        "merch_long": -70.586414,
+        "trans_num": "0998a93258792ca5aee5f21f1c20d658",
+        "unix_time": 1376244121
+      },
+      "expected_score": 0.2980351636054739
+    },
+    {
+      "event": {
+        "amt": 330.19,
+        "category": "grocery_pos",
+        "city_pop": 1190,
+        "lat": 47.1709,
+        "long": -100.7944,
+        "merch_lat": 47.896214,
+        "merch_long": -101.148959,
+        "trans_num": "14c757374718a01186af4d29a1931019",
+        "unix_time": 1376275443
+      },
+      "expected_score": 0.7776164876238594
+    },
+    {
+      "event": {
+        "amt": 1035.66,
+        "category": "shopping_net",
+        "city_pop": 6703,
+        "lat": 38.3511,
+        "long": -91.4867,
+        "merch_lat": 38.447981,
+        "merch_long": -92.083383,
+        "trans_num": "99d3ca976ca146bffb6ddfa41dc704ab",
+        "unix_time": 1376347377
+      },
+      "expected_score": 0.9134883791764178
+    },
+    {
+      "event": {
+        "amt": 319.57,
+        "category": "grocery_pos",
+        "city_pop": 1190,
+        "lat": 47.1709,
+        "long": -100.7944,
+        "merch_lat": 46.463625,
+        "merch_long": -100.038787,
+        "trans_num": "5f6141853c08b06dbf72a52b8c2ced17",
+        "unix_time": 1376361488
+      },
+      "expected_score": 0.7726876881173813
+    },
+    {
+      "event": {
+        "amt": 498.01,
+        "category": "entertainment",
+        "city_pop": 551,
+        "lat": 34.847,
+        "long": -98.9836,
+        "merch_lat": 34.183741999999995,
+        "merch_long": -98.094721,
+        "trans_num": "fab4f61a3bc05930e50957d8efc09893",
+        "unix_time": 1376404033
+      },
+      "expected_score": 0.5919764574684102
+    },
+    {
+      "event": {
+        "amt": 120.57,
+        "category": "food_dining",
+        "city_pop": 5895,
+        "lat": 43.8065,
+        "long": -73.0882,
+        "merch_lat": 43.594216,
+        "merch_long": -73.40952,
+        "trans_num": "9553b11abf26a255c310d5d52c0839e1",
+        "unix_time": 1376483283
+      },
+      "expected_score": 0.35767631642381487
+    },
+    {
+      "event": {
+        "amt": 252.92,
+        "category": "home",
+        "city_pop": 94325,
+        "lat": 30.946,
+        "long": -83.2474,
+        "merch_lat": 30.539194,
+        "merch_long": -82.666646,
+        "trans_num": "b8a0e98c82d9a2a3d822a4e0a40f26bc",
+        "unix_time": 1376519029
+      },
+      "expected_score": 0.4390095957457736
+    },
+    {
+      "event": {
+        "amt": 2.66,
+        "category": "shopping_pos",
+        "city_pop": 3119,
+        "lat": 37.575,
+        "long": -88.9655,
+        "merch_lat": 38.317646,
+        "merch_long": -89.850528,
+        "trans_num": "90dda897d5630d5a705cccb8637c7a30",
+        "unix_time": 1376811694
+      },
+      "expected_score": 0.04050301895586221
+    },
+    {
+      "event": {
+        "amt": 71.16,
+        "category": "gas_transport",
+        "city_pop": 215,
+        "lat": 38.1485,
+        "long": -98.6408,
+        "merch_lat": 37.377773,
+        "merch_long": -99.392271,
+        "trans_num": "42edeacf76684e6b93a79b5f9f46bc36",
+        "unix_time": 1376988748
+      },
+      "expected_score": 0.6165335309163038
+    },
+    {
+      "event": {
+        "amt": 38.81,
+        "category": "personal_care",
+        "city_pop": 1312922,
+        "lat": 33.8155,
+        "long": -112.1202,
+        "merch_lat": 34.186236,
+        "merch_long": -113.1103,
+        "trans_num": "d05d93a0249164361f3202278deab353",
+        "unix_time": 1377176448
+      },
+      "expected_score": 0.3496983071741068
+    },
+    {
+      "event": {
+        "amt": 5.06,
+        "category": "misc_pos",
+        "city_pop": 1760,
+        "lat": 34.5906,
+        "long": -95.38,
+        "merch_lat": 34.054284,
+        "merch_long": -94.901202,
+        "trans_num": "16343ce3e4ad5664d99b78a81648d0d7",
+        "unix_time": 1377200539
+      },
+      "expected_score": 0.11749848442851976
+    },
+    {
+      "event": {
+        "amt": 981.48,
+        "category": "shopping_net",
+        "city_pop": 1925,
+        "lat": 32.274,
+        "long": -104.0914,
+        "merch_lat": 32.127812,
+        "merch_long": -104.698392,
+        "trans_num": "f4fc12554f5500f1b3e38e60203193a4",
+        "unix_time": 1377437346
+      },
+      "expected_score": 0.9084439693272205
+    },
+    {
+      "event": {
+        "amt": 50.11,
+        "category": "gas_transport",
+        "city_pop": 1766,
+        "lat": 30.592,
+        "long": -97.2893,
+        "merch_lat": 30.596773,
+        "merch_long": -98.25656,
+        "trans_num": "2b91fdaa26f7fc2df61af6e625e9383f",
+        "unix_time": 1377496443
+      },
+      "expected_score": 0.5489297848584335
+    },
+    {
+      "event": {
+        "amt": 278.02,
+        "category": "grocery_pos",
+        "city_pop": 15426,
+        "lat": 44.3481,
+        "long": -89.1101,
+        "merch_lat": 43.605674,
+        "merch_long": -89.758216,
+        "trans_num": "192f99830922051021d248ed55ebef6a",
+        "unix_time": 1377575117
+      },
+      "expected_score": 0.7563040593332516
+    },
+    {
+      "event": {
+        "amt": 938.12,
+        "category": "shopping_pos",
+        "city_pop": 92106,
+        "lat": 39.0305,
+        "long": -76.5515,
+        "merch_lat": 39.571308,
+        "merch_long": -75.749927,
+        "trans_num": "3be0561233a69fb28490ba176c4adff4",
+        "unix_time": 1377645171
+      },
+      "expected_score": 0.8529588532716265
+    },
+    {
+      "event": {
+        "amt": 41.66,
+        "category": "gas_transport",
+        "city_pop": 3279,
+        "lat": 40.333,
+        "long": -73.9809,
+        "merch_lat": 40.74075,
+        "merch_long": -73.62649300000001,
+        "trans_num": "14e6792798fd21b2c0aef12f5b0d158d",
+        "unix_time": 1377839495
+      },
+      "expected_score": 0.5108910848009025
+    },
+    {
+      "event": {
+        "amt": 739.85,
+        "category": "misc_net",
+        "city_pop": 493806,
+        "lat": 33.4816,
+        "long": -86.859,
+        "merch_lat": 33.972701,
+        "merch_long": -87.628733,
+        "trans_num": "1d0b2f4d473b9e02c70578d8829a861a",
+        "unix_time": 1378255610
+      },
+      "expected_score": 0.8839035340306628
+    },
+    {
+      "event": {
+        "amt": 279.9,
+        "category": "home",
+        "city_pop": 722,
+        "lat": 41.8467,
+        "long": -74.1038,
+        "merch_lat": 41.120673,
+        "merch_long": -74.98668599999999,
+        "trans_num": "d080700bc549361862602ec092171037",
+        "unix_time": 1378497774
+      },
+      "expected_score": 0.44662302580053376
+    },
+    {
+      "event": {
+        "amt": 362.27,
+        "category": "grocery_pos",
+        "city_pop": 695,
+        "lat": 42.2619,
+        "long": -94.5566,
+        "merch_lat": 42.262765,
+        "merch_long": -95.382949,
+        "trans_num": "e7d4e2c280169592aa5557648d1edbe4",
+        "unix_time": 1378525693
+      },
+      "expected_score": 0.7901982246443371
+    },
+    {
+      "event": {
+        "amt": 1023.35,
+        "category": "shopping_net",
+        "city_pop": 695,
+        "lat": 42.2619,
+        "long": -94.5566,
+        "merch_lat": 42.773113,
+        "merch_long": -94.546455,
+        "trans_num": "7f329e52b14fffc9a9c8e325b7eba697",
+        "unix_time": 1378598378
+      },
+      "expected_score": 0.9104427696381338
+    },
+    {
+      "event": {
+        "amt": 577.16,
+        "category": "entertainment",
+        "city_pop": 112,
+        "lat": 32.6064,
+        "long": -83.2095,
+        "merch_lat": 33.166284000000005,
+        "merch_long": -82.850316,
+        "trans_num": "3bdc7dfeed43b212020ad44c4e53b421",
+        "unix_time": 1378674947
+      },
+      "expected_score": 0.6180219100930646
+    },
+    {
+      "event": {
+        "amt": 8.32,
+        "category": "shopping_net",
+        "city_pop": 19685,
+        "lat": 32.153,
+        "long": -90.1217,
+        "merch_lat": 31.89119,
+        "merch_long": -91.063206,
+        "trans_num": "1740a7bb47aab942cf5cc768c6de9c1d",
+        "unix_time": 1378677037
+      },
+      "expected_score": 0.14486265850133925
+    },
+    {
+      "event": {
+        "amt": 872.35,
+        "category": "shopping_pos",
+        "city_pop": 112,
+        "lat": 32.6064,
+        "long": -83.2095,
+        "merch_lat": 33.007942,
+        "merch_long": -82.98498000000001,
+        "trans_num": "5b864f8834addb65da288ddf695bba2d",
+        "unix_time": 1378684248
+      },
+      "expected_score": 0.8335787656268079
+    },
+    {
+      "event": {
+        "amt": 857.51,
+        "category": "shopping_net",
+        "city_pop": 3279,
+        "lat": 40.333,
+        "long": -73.9809,
+        "merch_lat": 40.318366999999995,
+        "merch_long": -74.390425,
+        "trans_num": "06773a2c1b2a92b3b3f82198f24a71b4",
+        "unix_time": 1378767620
+      },
+      "expected_score": 0.8985979736934651
+    },
+    {
+      "event": {
+        "amt": 39.63,
+        "category": "food_dining",
+        "city_pop": 910148,
+        "lat": 39.849,
+        "long": -86.272,
+        "merch_lat": 39.458873,
+        "merch_long": -86.951883,
+        "trans_num": "1c2ea0ae1c1eed6b88e82e78847f8e6c",
+        "unix_time": 1379005268
+      },
+      "expected_score": 0.18428503298289034
+    },
+    {
+      "event": {
+        "amt": 964.3,
+        "category": "misc_net",
+        "city_pop": 10256,
+        "lat": 43.0397,
+        "long": -77.6871,
+        "merch_lat": 42.818239,
+        "merch_long": -77.26955500000001,
+        "trans_num": "525a51ad3b16f8fe070d8c90eee8f43d",
+        "unix_time": 1379023352
+      },
+      "expected_score": 0.90151607714636
+    },
+    {
+      "event": {
+        "amt": 710.45,
+        "category": "misc_net",
+        "city_pop": 1631,
+        "lat": 40.1362,
+        "long": -95.2138,
+        "merch_lat": 39.651394,
+        "merch_long": -96.089124,
+        "trans_num": "7e5c4675e1f87be74da84c5b1357026c",
+        "unix_time": 1379111663
+      },
+      "expected_score": 0.8726833370210813
+    },
+    {
+      "event": {
+        "amt": 1.99,
+        "category": "travel",
+        "city_pop": 1631,
+        "lat": 40.1362,
+        "long": -95.2138,
+        "merch_lat": 40.744775,
+        "merch_long": -94.669183,
+        "trans_num": "01bd4fbe438be78421caa3d17226af73",
+        "unix_time": 1379176897
+      },
+      "expected_score": 0.13931905845246745
+    },
+    {
+      "event": {
+        "amt": 914.68,
+        "category": "shopping_pos",
+        "city_pop": 1631,
+        "lat": 40.1362,
+        "long": -95.2138,
+        "merch_lat": 39.691374,
+        "merch_long": -95.726813,
+        "trans_num": "36486cff8ba8bd644db622ed598f54ae",
+        "unix_time": 1379201369
+      },
+      "expected_score": 0.8436813128568369
+    },
+    {
+      "event": {
+        "amt": 1.9,
+        "category": "shopping_net",
+        "city_pop": 2317,
+        "lat": 33.6751,
+        "long": -98.6576,
+        "merch_lat": 34.246453,
+        "merch_long": -98.172912,
+        "trans_num": "7183cfc82a22ba24e6e9b74f85a3194e",
+        "unix_time": 1379223312
+      },
+      "expected_score": 0.05574937467207928
+    },
+    {
+      "event": {
+        "amt": 281.59,
+        "category": "grocery_pos",
+        "city_pop": 171170,
+        "lat": 34.5715,
+        "long": -118.0231,
+        "merch_lat": 34.788907,
+        "merch_long": -118.258097,
+        "trans_num": "0d74614a1e5f60cbac232b234a092f23",
+        "unix_time": 1379289976
+      },
+      "expected_score": 0.7633013113350968
+    },
+    {
+      "event": {
+        "amt": 750.26,
+        "category": "misc_net",
+        "city_pop": 3833,
+        "lat": 42.1239,
+        "long": -79.1895,
+        "merch_lat": 43.064857,
+        "merch_long": -78.95769,
+        "trans_num": "2f76ac33f83f936fdac7c7e8d03b872e",
+        "unix_time": 1379457814
+      },
+      "expected_score": 0.8790713026861232
+    },
+    {
+      "event": {
+        "amt": 714.21,
+        "category": "shopping_pos",
+        "city_pop": 248858,
+        "lat": 27.5155,
+        "long": -99.4986,
+        "merch_lat": 28.114806,
+        "merch_long": -98.559922,
+        "trans_num": "85ee3d39492c95383e9712b641d4413f",
+        "unix_time": 1379627197
+      },
+      "expected_score": 0.8221656751565241
+    },
+    {
+      "event": {
+        "amt": 91.56,
+        "category": "grocery_net",
+        "city_pop": 5161,
+        "lat": 34.2853,
+        "long": -91.3336,
+        "merch_lat": 34.863664,
+        "merch_long": -92.062341,
+        "trans_num": "103d5f8ffdbb6b0fec98259a0f6cd09b",
+        "unix_time": 1379742271
+      },
+      "expected_score": 0.5482971482060703
+    },
+    {
+      "event": {
+        "amt": 772.07,
+        "category": "misc_net",
+        "city_pop": 116001,
+        "lat": 35.6665,
+        "long": -97.4798,
+        "merch_lat": 35.600204,
+        "merch_long": -97.061854,
+        "trans_num": "4d069e0e767b3163f62736966d64f6ed",
+        "unix_time": 1379747797
+      },
+      "expected_score": 0.8857572505493018
+    },
+    {
+      "event": {
+        "amt": 503.49,
+        "category": "entertainment",
+        "city_pop": 116001,
+        "lat": 35.6665,
+        "long": -97.4798,
+        "merch_lat": 34.886983,
+        "merch_long": -98.373714,
+        "trans_num": "ef63ec00b71893c8644add982136add3",
+        "unix_time": 1379805793
+      },
+      "expected_score": 0.6099442942384006
+    },
+    {
+      "event": {
+        "amt": 55.68,
+        "category": "personal_care",
+        "city_pop": 42384,
+        "lat": 40.3928,
+        "long": -111.7941,
+        "merch_lat": 40.512888,
+        "merch_long": -112.595379,
+        "trans_num": "df318c3688213ae6ac0aafb0c1e5e14a",
+        "unix_time": 1379864432
+      },
+      "expected_score": 0.4128568701554944
+    },
+    {
+      "event": {
+        "amt": 1062.66,
+        "category": "shopping_net",
+        "city_pop": 233060,
+        "lat": 32.3739,
+        "long": -90.1293,
+        "merch_lat": 31.426240999999997,
+        "merch_long": -90.281855,
+        "trans_num": "bf12012b33adb9dd3f6ae3607c06f3b7",
+        "unix_time": 1379891408
+      },
+      "expected_score": 0.9186769251870524
+    },
+    {
+      "event": {
+        "amt": 875.14,
+        "category": "shopping_pos",
+        "city_pop": 75830,
+        "lat": 42.4969,
+        "long": -83.2911,
+        "merch_lat": 43.192062,
+        "merch_long": -82.30609100000001,
+        "trans_num": "e426c61a701ffa11aa36bd861b54d33f",
+        "unix_time": 1380065989
+      },
+      "expected_score": 0.8449047496059008
+    },
+    {
+      "event": {
+        "amt": 7.9,
+        "category": "misc_pos",
+        "city_pop": 8874,
+        "lat": 33.3305,
+        "long": -105.6933,
+        "merch_lat": 33.231494,
+        "merch_long": -105.387103,
+        "trans_num": "c194ddd7110e17a4a39a5e71bf985fee",
+        "unix_time": 1380153403
+      },
+      "expected_score": 0.1597882368000751
+    },
+    {
+      "event": {
+        "amt": 777.41,
+        "category": "shopping_pos",
+        "city_pop": 59705,
+        "lat": 34.1248,
+        "long": -117.9031,
+        "merch_lat": 34.660323,
+        "merch_long": -118.762018,
+        "trans_num": "26f45f4e06f5f8ebbc82ec6be845f7e3",
+        "unix_time": 1380164597
+      },
+      "expected_score": 0.8303019649158319
+    },
+    {
+      "event": {
+        "amt": 369.54,
+        "category": "grocery_pos",
+        "city_pop": 59705,
+        "lat": 34.1248,
+        "long": -117.9031,
+        "merch_lat": 34.648215,
+        "merch_long": -118.36146200000002,
+        "trans_num": "df2318febd83d66dce16abde0805b234",
+        "unix_time": 1380166892
+      },
+      "expected_score": 0.80183833594457
+    },
+    {
+      "event": {
+        "amt": 101.47,
+        "category": "grocery_pos",
+        "city_pop": 1654,
+        "lat": 44.64,
+        "long": -73.3113,
+        "merch_lat": 43.961407,
+        "merch_long": -73.528683,
+        "trans_num": "968d8fcfa33c06a27bf448bb18d8964f",
+        "unix_time": 1380422035
+      },
+      "expected_score": 0.5555380897183876
+    },
+    {
+      "event": {
+        "amt": 12.39,
+        "category": "kids_pets",
+        "city_pop": 571,
+        "lat": 37.8795,
+        "long": -82.7251,
+        "merch_lat": 38.859801,
+        "merch_long": -81.755144,
+        "trans_num": "d5ff9d09be2976d8e94694774d414d59",
+        "unix_time": 1380489332
+      },
+      "expected_score": 0.12395981117691697
+    },
+    {
+      "event": {
+        "amt": 1104.54,
+        "category": "shopping_net",
+        "city_pop": 2274,
+        "lat": 40.4062,
+        "long": -84.5076,
+        "merch_lat": 40.754224,
+        "merch_long": -84.634173,
+        "trans_num": "5eecd1633b8f08da8fc9bc1121cb1c45",
+        "unix_time": 1380495322
+      },
+      "expected_score": 0.9168309828237529
+    },
+    {
+      "event": {
+        "amt": 85.29,
+        "category": "gas_transport",
+        "city_pop": 2906700,
+        "lat": 29.7736,
+        "long": -95.4034,
+        "merch_lat": 30.185887,
+        "merch_long": -95.068391,
+        "trans_num": "5c2614a4e2aa5d2a6eb21917c70498ee",
+        "unix_time": 1380540534
+      },
+      "expected_score": 0.6783462638749937
+    },
+    {
+      "event": {
+        "amt": 29.62,
+        "category": "kids_pets",
+        "city_pop": 198,
+        "lat": 38.046,
+        "long": -122.1866,
+        "merch_lat": 37.756501,
+        "merch_long": -121.62252,
+        "trans_num": "0080b2ab326dab23a1914b15a3b867c5",
+        "unix_time": 1380561245
+      },
+      "expected_score": 0.22394039655111253
+    },
+    {
+      "event": {
+        "amt": 1017.05,
+        "category": "shopping_net",
+        "city_pop": 314,
+        "lat": 39.8616,
+        "long": -97.1825,
+        "merch_lat": 39.610904,
+        "merch_long": -97.718659,
+        "trans_num": "6e6d5617e7cb77a58e4dbce0b87f4096",
+        "unix_time": 1380573716
+      },
+      "expected_score": 0.9091977557507444
+    },
+    {
+      "event": {
+        "amt": 18.8,
+        "category": "home",
+        "city_pop": 372,
+        "lat": 44.5995,
+        "long": -86.2141,
+        "merch_lat": 44.080203,
+        "merch_long": -85.54294499999999,
+        "trans_num": "a67087a07e1abe9bb61666cf8d2b8ca9",
+        "unix_time": 1380751101
+      },
+      "expected_score": 0.07190545812723502
+    },
+    {
+      "event": {
+        "amt": 50.29,
+        "category": "shopping_pos",
+        "city_pop": 2148,
+        "lat": 44.8816,
+        "long": -73.6408,
+        "merch_lat": 44.616094,
+        "merch_long": -74.52673100000001,
+        "trans_num": "642416e8e6c2b637a597deb7cbf73ae9",
+        "unix_time": 1380774105
+      },
+      "expected_score": 0.30002580146961566
+    },
+    {
+      "event": {
+        "amt": 4.84,
+        "category": "entertainment",
+        "city_pop": 2368,
+        "lat": 38.7897,
+        "long": -93.8702,
+        "merch_lat": 39.053078,
+        "merch_long": -93.636795,
+        "trans_num": "cc04d1a426728c649867d6d81d263e9f",
+        "unix_time": 1380826272
+      },
+      "expected_score": 0.02854440606248102
+    },
+    {
+      "event": {
+        "amt": 1098.48,
+        "category": "shopping_net",
+        "city_pop": 96942,
+        "lat": 42.3958,
+        "long": -83.3772,
+        "merch_lat": 41.418485,
+        "merch_long": -83.50228299999999,
+        "trans_num": "d0951132c8d363a68ea19380335f6b01",
+        "unix_time": 1380926207
+      },
+      "expected_score": 0.9200539325447686
+    },
+    {
+      "event": {
+        "amt": 49.66,
+        "category": "misc_pos",
+        "city_pop": 176,
+        "lat": 42.8546,
+        "long": -75.6605,
+        "merch_lat": 43.797699,
+        "merch_long": -75.95277,
+        "trans_num": "76995a0399e7df9737ac97b637b23d3e",
+        "unix_time": 1380927423
+      },
+      "expected_score": 0.4565415502216041
+    },
+    {
+      "event": {
+        "amt": 21.22,
+        "category": "kids_pets",
+        "city_pop": 10076,
+        "lat": 30.2385,
+        "long": -90.8435,
+        "merch_lat": 31.213115999999996,
+        "merch_long": -89.87556,
+        "trans_num": "a8e41f2e5f6f928d558ca5d7446ea671",
+        "unix_time": 1380928326
+      },
+      "expected_score": 0.18623839273531242
+    },
+    {
+      "event": {
+        "amt": 920.99,
+        "category": "shopping_net",
+        "city_pop": 4015,
+        "lat": 42.3496,
+        "long": -73.5873,
+        "merch_lat": 41.594601,
+        "merch_long": -72.993004,
+        "trans_num": "73640dbb108058e5560d13920f296ffb",
+        "unix_time": 1380935505
+      },
+      "expected_score": 0.904565853038192
+    },
+    {
+      "event": {
+        "amt": 599.34,
+        "category": "misc_net",
+        "city_pop": 6469,
+        "lat": 46.0062,
+        "long": -86.2555,
+        "merch_lat": 46.577644,
+        "merch_long": -85.41324300000001,
+        "trans_num": "b544e7b6ec4fe0c1744e74ed0c719ac9",
+        "unix_time": 1380945301
+      },
+      "expected_score": 0.8571899471348143
+    },
+    {
+      "event": {
+        "amt": 45.68,
+        "category": "shopping_pos",
+        "city_pop": 13973,
+        "lat": 42.9373,
+        "long": -87.9943,
+        "merch_lat": 42.878248,
+        "merch_long": -87.065389,
+        "trans_num": "48d0f235ca590b3ef65d98f86a238814",
+        "unix_time": 1380978212
+      },
+      "expected_score": 0.2875529474261937
+    },
+    {
+      "event": {
+        "amt": 165.82,
+        "category": "health_fitness",
+        "city_pop": 163415,
+        "lat": 39.1329,
+        "long": -95.7023,
+        "merch_lat": 39.154088,
+        "merch_long": -95.582982,
+        "trans_num": "4996cff298e6f64078a2a497dcb6a405",
+        "unix_time": 1380985181
+      },
+      "expected_score": 0.49601627565398715
+    },
+    {
+      "event": {
+        "amt": 75.74,
+        "category": "home",
+        "city_pop": 6581,
+        "lat": 32.3929,
+        "long": -91.4714,
+        "merch_lat": 31.458722,
+        "merch_long": -90.486299,
+        "trans_num": "ff0b805a30e1d834560997a8c087aa26",
+        "unix_time": 1380996718
+      },
+      "expected_score": 0.20940162792020955
+    },
+    {
+      "event": {
+        "amt": 1153.08,
+        "category": "shopping_net",
+        "city_pop": 1770,
+        "lat": 40.3673,
+        "long": -79.1605,
+        "merch_lat": 39.698527,
+        "merch_long": -78.862622,
+        "trans_num": "9f13a3f9c96016da73ee6e2300603a92",
+        "unix_time": 1381097129
+      },
+      "expected_score": 0.9195366798711199
+    },
+    {
+      "event": {
+        "amt": 579.11,
+        "category": "entertainment",
+        "city_pop": 20328,
+        "lat": 32.9643,
+        "long": -96.6012,
+        "merch_lat": 32.340866999999996,
+        "merch_long": -96.426617,
+        "trans_num": "6231485566b6ebfe132c02ed70c11747",
+        "unix_time": 1381103339
+      },
+      "expected_score": 0.6335058250362885
+    },
+    {
+      "event": {
+        "amt": 21.19,
+        "category": "personal_care",
+        "city_pop": 5989,
+        "lat": 31.3826,
+        "long": -81.4312,
+        "merch_lat": 32.293957,
+        "merch_long": -81.396651,
+        "trans_num": "5a2cdf7183f5605dd1772c5bc4476b98",
+        "unix_time": 1381256709
+      },
+      "expected_score": 0.23142264974814003
+    },
+    {
+      "event": {
+        "amt": 798.05,
+        "category": "shopping_pos",
+        "city_pop": 912,
+        "lat": 43.0261,
+        "long": -94.4064,
+        "merch_lat": 43.062934000000006,
+        "merch_long": -94.974793,
+        "trans_num": "e9989706afb4b7b0b346fd8b69fe6146",
+        "unix_time": 1381271529
+      },
+      "expected_score": 0.8261039474788874
+    },
+    {
+      "event": {
+        "amt": 2.53,
+        "category": "shopping_pos",
+        "city_pop": 2092,
+        "lat": 39.0319,
+        "long": -88.4074,
+        "merch_lat": 39.680003,
+        "merch_long": -89.139387,
+        "trans_num": "36de366ca2f5a21919ced5a3475b69a9",
+        "unix_time": 1381393832
+      },
+      "expected_score": 0.039079607138870105
+    },
+    {
+      "event": {
+        "amt": 908.8,
+        "category": "misc_net",
+        "city_pop": 74,
+        "lat": 34.9298,
+        "long": -84.9885,
+        "merch_lat": 35.308296999999996,
+        "merch_long": -85.843589,
+        "trans_num": "a178fa4112de6516b28dcaeaddc8ab89",
+        "unix_time": 1381415615
+      },
+      "expected_score": 0.8912684100903422
+    },
+    {
+      "event": {
+        "amt": 1001.85,
+        "category": "shopping_pos",
+        "city_pop": 1661,
+        "lat": 33.6401,
+        "long": -116.5567,
+        "merch_lat": 32.660971,
+        "merch_long": -115.611352,
+        "trans_num": "972a1a17dc018da6db1d52134a192ac9",
+        "unix_time": 1381442841
+      },
+      "expected_score": 0.8542752682673048
+    },
+    {
+      "event": {
+        "amt": 379.57,
+        "category": "grocery_pos",
+        "city_pop": 1661,
+        "lat": 33.6401,
+        "long": -116.5567,
+        "merch_lat": 33.806317,
+        "merch_long": -116.992593,
+        "trans_num": "db59207900b8f64e3c913da2fe31ff7c",
+        "unix_time": 1381467786
+      },
+      "expected_score": 0.7984904526174934
+    },
+    {
+      "event": {
+        "amt": 52.0,
+        "category": "personal_care",
+        "city_pop": 337,
+        "lat": 38.2427,
+        "long": -122.9145,
+        "merch_lat": 38.096281,
+        "merch_long": -123.046733,
+        "trans_num": "904a037504911a6309421ddc7e466d44",
+        "unix_time": 1381509810
+      },
+      "expected_score": 0.3842371534325791
+    },
+    {
+      "event": {
+        "amt": 19.91,
+        "category": "kids_pets",
+        "city_pop": 530,
+        "lat": 34.9572,
+        "long": -81.9916,
+        "merch_lat": 34.905905,
+        "merch_long": -82.903604,
+        "trans_num": "4988d38fec67a04ac8b094258155305e",
+        "unix_time": 1381616308
+      },
+      "expected_score": 0.1728110115092588
+    },
+    {
+      "event": {
+        "amt": 103.91,
+        "category": "shopping_pos",
+        "city_pop": 1261,
+        "lat": 30.251,
+        "long": -92.5002,
+        "merch_lat": 29.563477,
+        "merch_long": -92.930564,
+        "trans_num": "fe43e4dfccb96b2f2c0f1f4110f43856",
+        "unix_time": 1381623171
+      },
+      "expected_score": 0.44436774986599786
+    },
+    {
+      "event": {
+        "amt": 751.63,
+        "category": "misc_pos",
+        "city_pop": 771,
+        "lat": 47.3551,
+        "long": -96.798,
+        "merch_lat": 46.961592,
+        "merch_long": -97.504919,
+        "trans_num": "69fd58dc601de4598d514848395463b9",
+        "unix_time": 1381633626
+      },
+      "expected_score": 0.9018011983117559
+    },
+    {
+      "event": {
+        "amt": 327.69,
+        "category": "food_dining",
+        "city_pop": 151815,
+        "lat": 38.2352,
+        "long": -104.66,
+        "merch_lat": 38.779083,
+        "merch_long": -103.870685,
+        "trans_num": "4aab7cd541e47c90919676db6cd95428",
+        "unix_time": 1381708541
+      },
+      "expected_score": 0.5820721195168672
+    },
+    {
+      "event": {
+        "amt": 870.55,
+        "category": "misc_net",
+        "city_pop": 1312922,
+        "lat": 33.8155,
+        "long": -112.1202,
+        "merch_lat": 32.975568,
+        "merch_long": -112.378563,
+        "trans_num": "e763fb881c5ccda9c0bb3ddeca9d1e10",
+        "unix_time": 1381796449
+      },
+      "expected_score": 0.898897789493814
+    },
+    {
+      "event": {
+        "amt": 18.46,
+        "category": "gas_transport",
+        "city_pop": 464,
+        "lat": 39.2048,
+        "long": -94.0259,
+        "merch_lat": 40.126368,
+        "merch_long": -93.688829,
+        "trans_num": "51d50c944b987890cccfda5cd4650a45",
+        "unix_time": 1381800299
+      },
+      "expected_score": 0.338649162971143
+    },
+    {
+      "event": {
+        "amt": 1093.63,
+        "category": "shopping_pos",
+        "city_pop": 17047,
+        "lat": 33.5494,
+        "long": -111.9565,
+        "merch_lat": 33.459193,
+        "merch_long": -112.687258,
+        "trans_num": "27de7e60fd19bdf78807ae76f9c49b18",
+        "unix_time": 1382140550
+      },
+      "expected_score": 0.8666433254720125
+    },
+    {
+      "event": {
+        "amt": 3.95,
+        "category": "shopping_net",
+        "city_pop": 2148,
+        "lat": 44.8816,
+        "long": -73.6408,
+        "merch_lat": 45.510699,
+        "merch_long": -74.357586,
+        "trans_num": "1e63dcec9496ddef689951ba3cd8462b",
+        "unix_time": 1382228576
+      },
+      "expected_score": 0.08631644751440369
+    },
+    {
+      "event": {
+        "amt": 1.11,
+        "category": "health_fitness",
+        "city_pop": 8019,
+        "lat": 43.1128,
+        "long": -77.4906,
+        "merch_lat": 42.716377,
+        "merch_long": -76.822942,
+        "trans_num": "c2eca677bff94a83a7c5c8bc3f8eca38",
+        "unix_time": 1382276406
+      },
+      "expected_score": 0.019897026096752663
+    },
+    {
+      "event": {
+        "amt": 23.72,
+        "category": "home",
+        "city_pop": 337,
+        "lat": 38.2427,
+        "long": -122.9145,
+        "merch_lat": 38.543316,
+        "merch_long": -122.164204,
+        "trans_num": "ff7c10064abcb9b2f77a0a302c86a62c",
+        "unix_time": 1382377157
+      },
+      "expected_score": 0.08597372094854677
+    },
+    {
+      "event": {
+        "amt": 289.1,
+        "category": "grocery_pos",
+        "city_pop": 35299,
+        "lat": 42.2848,
+        "long": -71.7205,
+        "merch_lat": 41.296312,
+        "merch_long": -72.60903499999999,
+        "trans_num": "49be222419a0d5935ecab0e4259a9eeb",
+        "unix_time": 1382489386
+      },
+      "expected_score": 0.7645867881850177
+    },
+    {
+      "event": {
+        "amt": 81.99,
+        "category": "grocery_pos",
+        "city_pop": 3263,
+        "lat": 38.3039,
+        "long": -85.4834,
+        "merch_lat": 37.333608,
+        "merch_long": -86.314193,
+        "trans_num": "c8d622df261daa6000b29585ffa34411",
+        "unix_time": 1382583510
+      },
+      "expected_score": 0.5118648574273622
+    },
+    {
+      "event": {
+        "amt": 1139.97,
+        "category": "shopping_net",
+        "city_pop": 1689,
+        "lat": 38.0261,
+        "long": -97.6666,
+        "merch_lat": 38.169668,
+        "merch_long": -97.950581,
+        "trans_num": "ab91e7ff19e264deab202d3edb8be36d",
+        "unix_time": 1382656446
+      },
+      "expected_score": 0.918628225221566
+    },
+    {
+      "event": {
+        "amt": 1019.43,
+        "category": "shopping_net",
+        "city_pop": 9993,
+        "lat": 41.1901,
+        "long": -74.0436,
+        "merch_lat": 41.22777,
+        "merch_long": -73.25121800000001,
+        "trans_num": "f9689c59ca63a9c215d5f7558e342ec0",
+        "unix_time": 1382739466
+      },
+      "expected_score": 0.9128062571430983
+    },
+    {
+      "event": {
+        "amt": 8.45,
+        "category": "misc_pos",
+        "city_pop": 1689,
+        "lat": 38.0261,
+        "long": -97.6666,
+        "merch_lat": 37.323917,
+        "merch_long": -97.870548,
+        "trans_num": "fdda56e8c754897aba310370f14b8b71",
+        "unix_time": 1382742656
+      },
+      "expected_score": 0.16443558339001452
+    },
+    {
+      "event": {
+        "amt": 220.31,
+        "category": "home",
+        "city_pop": 3430,
+        "lat": 30.8836,
+        "long": -84.3246,
+        "merch_lat": 31.519359,
+        "merch_long": -83.36009200000001,
+        "trans_num": "a9d64d5c5f005c3f9e447600f9d21d97",
+        "unix_time": 1382999099
+      },
+      "expected_score": 0.40010467103709746
+    },
+    {
+      "event": {
+        "amt": 52.36,
+        "category": "gas_transport",
+        "city_pop": 376,
+        "lat": 35.8184,
+        "long": -91.3375,
+        "merch_lat": 35.978804,
+        "merch_long": -91.511049,
+        "trans_num": "372a3fbbe86cd5ad87e36d3cd770ba26",
+        "unix_time": 1383012724
+      },
+      "expected_score": 0.553110008256418
+    },
+    {
+      "event": {
+        "amt": 63.06,
+        "category": "gas_transport",
+        "city_pop": 77,
+        "lat": 46.1838,
+        "long": -101.2589,
+        "merch_lat": 45.516890999999994,
+        "merch_long": -100.57817,
+        "trans_num": "97fd34b7639e0e8609d6336752d78553",
+        "unix_time": 1383218697
+      },
+      "expected_score": 0.5883431381424004
+    },
+    {
+      "event": {
+        "amt": 10.53,
+        "category": "travel",
+        "city_pop": 20226,
+        "lat": 35.833,
+        "long": -97.436,
+        "merch_lat": 34.887631,
+        "merch_long": -97.895563,
+        "trans_num": "fda0f251f96653a5c9ca2c44f9225158",
+        "unix_time": 1383240966
+      },
+      "expected_score": 0.3540182085193053
+    },
+    {
+      "event": {
+        "amt": 785.09,
+        "category": "misc_net",
+        "city_pop": 20226,
+        "lat": 35.833,
+        "long": -97.436,
+        "merch_lat": 36.828544,
+        "merch_long": -98.196468,
+        "trans_num": "4ea1c96097820100b9ff550ea2647915",
+        "unix_time": 1383260807
+      },
+      "expected_score": 0.8853952545133466
+    },
+    {
+      "event": {
+        "amt": 8.08,
+        "category": "gas_transport",
+        "city_pop": 20226,
+        "lat": 35.833,
+        "long": -97.436,
+        "merch_lat": 35.470197,
+        "merch_long": -96.914445,
+        "trans_num": "69170ebbdc52fc773e16ba53c89d1139",
+        "unix_time": 1383277130
+      },
+      "expected_score": 0.21487253931416433
+    },
+    {
+      "event": {
+        "amt": 12.01,
+        "category": "gas_transport",
+        "city_pop": 21125,
+        "lat": 40.1159,
+        "long": -74.8536,
+        "merch_lat": 40.598412,
+        "merch_long": -73.863753,
+        "trans_num": "d9745f541f996eebb498a9dc64e8920a",
+        "unix_time": 1383525867
+      },
+      "expected_score": 0.27338481471541576
+    },
+    {
+      "event": {
+        "amt": 55.9,
+        "category": "health_fitness",
+        "city_pop": 46563,
+        "lat": 33.6372,
+        "long": -96.6184,
+        "merch_lat": 33.60241,
+        "merch_long": -95.790874,
+        "trans_num": "c89f0231d7e9f903a666b57a32a04fe5",
+        "unix_time": 1383589888
+      },
+      "expected_score": 0.27373481134591526
+    },
+    {
+      "event": {
+        "amt": 289.3,
+        "category": "grocery_pos",
+        "city_pop": 1507,
+        "lat": 44.2378,
+        "long": -95.2739,
+        "merch_lat": 45.087537,
+        "merch_long": -95.220372,
+        "trans_num": "889e6ee72ad30e46dae55fce2da9e185",
+        "unix_time": 1383872645
+      },
+      "expected_score": 0.7575015442865309
+    },
+    {
+      "event": {
+        "amt": 855.0,
+        "category": "shopping_pos",
+        "city_pop": 1507,
+        "lat": 44.2378,
+        "long": -95.2739,
+        "merch_lat": 45.088596,
+        "merch_long": -95.520364,
+        "trans_num": "1bc39bda09000eb17556d4de8593a989",
+        "unix_time": 1383934928
+      },
+      "expected_score": 0.8357019267217926
+    },
+    {
+      "event": {
+        "amt": 54.68,
+        "category": "grocery_net",
+        "city_pop": 83,
+        "lat": 36.9412,
+        "long": -98.2458,
+        "merch_lat": 37.884733,
+        "merch_long": -97.827656,
+        "trans_num": "58a94d5b7470b65b92954dbadd14c854",
+        "unix_time": 1383977241
+      },
+      "expected_score": 0.4248222741679422
+    },
+    {
+      "event": {
+        "amt": 6.12,
+        "category": "gas_transport",
+        "city_pop": 1571,
+        "lat": 33.6666,
+        "long": -101.5277,
+        "merch_lat": 32.946791999999995,
+        "merch_long": -101.999889,
+        "trans_num": "db34fe6074d3ac9567162e7f497bbb75",
+        "unix_time": 1384045149
+      },
+      "expected_score": 0.17654382011364783
+    },
+    {
+      "event": {
+        "amt": 47.9,
+        "category": "grocery_net",
+        "city_pop": 2395,
+        "lat": 30.2816,
+        "long": -99.241,
+        "merch_lat": 29.529023,
+        "merch_long": -99.153945,
+        "trans_num": "9c2b1eeb682999cbd536aed1ebc69eec",
+        "unix_time": 1384057864
+      },
+      "expected_score": 0.4067493029015153
+    },
+    {
+      "event": {
+        "amt": 109.94,
+        "category": "kids_pets",
+        "city_pop": 2916,
+        "lat": 44.8696,
+        "long": -92.8234,
+        "merch_lat": 44.514852000000005,
+        "merch_long": -93.798784,
+        "trans_num": "cce47fd24357097132f77afaacb3e0a6",
+        "unix_time": 1384173696
+      },
+      "expected_score": 0.48094343130951267
+    },
+    {
+      "event": {
+        "amt": 196.57,
+        "category": "grocery_pos",
+        "city_pop": 151785,
+        "lat": 36.522,
+        "long": -87.34899999999999,
+        "merch_lat": 36.608947,
+        "merch_long": -86.921176,
+        "trans_num": "35e988ef899ccfd13422baa86a681dad",
+        "unix_time": 1384240117
+      },
+      "expected_score": 0.7015366388891294
+    },
+    {
+      "event": {
+        "amt": 665.71,
+        "category": "misc_net",
+        "city_pop": 937,
+        "lat": 45.3637,
+        "long": -84.4695,
+        "merch_lat": 45.065189,
+        "merch_long": -84.683988,
+        "trans_num": "017d7358ab39ae4ce9c39647d708600f",
+        "unix_time": 1384300097
+      },
+      "expected_score": 0.8652053244685695
+    },
+    {
+      "event": {
+        "amt": 338.05,
+        "category": "grocery_pos",
+        "city_pop": 937,
+        "lat": 45.3637,
+        "long": -84.4695,
+        "merch_lat": 45.839548,
+        "merch_long": -83.91229,
+        "trans_num": "4c5161c47f2876c2c4201632b31bfadb",
+        "unix_time": 1384303687
+      },
+      "expected_score": 0.7805773041438936
+    },
+    {
+      "event": {
+        "amt": 59.71,
+        "category": "gas_transport",
+        "city_pop": 606,
+        "lat": 36.6659,
+        "long": -105.4694,
+        "merch_lat": 36.233324,
+        "merch_long": -104.909055,
+        "trans_num": "0eaed222ede58e11adcaa2b07921d120",
+        "unix_time": 1384835762
+      },
+      "expected_score": 0.5827567731419203
+    },
+    {
+      "event": {
+        "amt": 1004.95,
+        "category": "shopping_net",
+        "city_pop": 606,
+        "lat": 41.3851,
+        "long": -80.1752,
+        "merch_lat": 42.005098,
+        "merch_long": -80.485252,
+        "trans_num": "8e6f54fcf1f7eb610c900850eea42244",
+        "unix_time": 1384901323
+      },
+      "expected_score": 0.9090408043459252
+    },
+    {
+      "event": {
+        "amt": 11.34,
+        "category": "gas_transport",
+        "city_pop": 606,
+        "lat": 41.3851,
+        "long": -80.1752,
+        "merch_lat": 40.717936,
+        "merch_long": -80.983903,
+        "trans_num": "baf37926b727a7f6f813b5843cc97339",
+        "unix_time": 1384919685
+      },
+      "expected_score": 0.25593782160871065
+    },
+    {
+      "event": {
+        "amt": 964.94,
+        "category": "shopping_pos",
+        "city_pop": 4161,
+        "lat": 47.9657,
+        "long": -116.868,
+        "merch_lat": 47.667726,
+        "merch_long": -116.05418799999998,
+        "trans_num": "14c45dfec2422256990f7df50829f0c2",
+        "unix_time": 1384985918
+      },
+      "expected_score": 0.8512446282157607
+    },
+    {
+      "event": {
+        "amt": 53.37,
+        "category": "gas_transport",
+        "city_pop": 51,
+        "lat": 41.0109,
+        "long": -81.2977,
+        "merch_lat": 40.880379,
+        "merch_long": -80.562954,
+        "trans_num": "61f6d4aca151a2ed2f8c5e688a82af23",
+        "unix_time": 1384994473
+      },
+      "expected_score": 0.5515521530558586
+    },
+    {
+      "event": {
+        "amt": 101.25,
+        "category": "food_dining",
+        "city_pop": 94325,
+        "lat": 30.946,
+        "long": -83.2474,
+        "merch_lat": 30.800004,
+        "merch_long": -83.899156,
+        "trans_num": "5f1a3c70c79613e7dd9a44ece0e23c94",
+        "unix_time": 1385074549
+      },
+      "expected_score": 0.331120269874724
+    },
+    {
+      "event": {
+        "amt": 952.03,
+        "category": "shopping_net",
+        "city_pop": 673342,
+        "lat": 42.3669,
+        "long": -82.9938,
+        "merch_lat": 41.577653999999995,
+        "merch_long": -82.017011,
+        "trans_num": "62c4902555a105cd82e72ef254993e8f",
+        "unix_time": 1385154928
+      },
+      "expected_score": 0.9122293593932459
+    },
+    {
+      "event": {
+        "amt": 274.08,
+        "category": "grocery_pos",
+        "city_pop": 3289,
+        "lat": 38.8582,
+        "long": -76.6145,
+        "merch_lat": 39.545828,
+        "merch_long": -77.599602,
+        "trans_num": "ae4ebc85d7008c545938a6a75aa63764",
+        "unix_time": 1385349971
+      },
+      "expected_score": 0.7505891352832939
+    },
+    {
+      "event": {
+        "amt": 296.64,
+        "category": "grocery_pos",
+        "city_pop": 1804,
+        "lat": 35.0659,
+        "long": -89.1534,
+        "merch_lat": 34.182604,
+        "merch_long": -90.03126999999999,
+        "trans_num": "c2f5ba19c2c3b936be4b7913f6f704fa",
+        "unix_time": 1385443869
+      },
+      "expected_score": 0.7621025470968065
+    },
+    {
+      "event": {
+        "amt": 682.62,
+        "category": "misc_net",
+        "city_pop": 4306,
+        "lat": 44.5592,
+        "long": -87.8235,
+        "merch_lat": 44.045311,
+        "merch_long": -86.97641,
+        "trans_num": "a98eb7b63ba4fb03b123d1d6f05a7ef9",
+        "unix_time": 1385466033
+      },
+      "expected_score": 0.8700561945458076
+    },
+    {
+      "event": {
+        "amt": 9.43,
+        "category": "misc_pos",
+        "city_pop": 24645,
+        "lat": 32.4122,
+        "long": -90.1207,
+        "merch_lat": 32.941759000000005,
+        "merch_long": -90.217046,
+        "trans_num": "37d493473ec84f041143e9ce6f3ef5ba",
+        "unix_time": 1385666916
+      },
+      "expected_score": 0.1814106223318682
+    },
+    {
+      "event": {
+        "amt": 73.99,
+        "category": "home",
+        "city_pop": 3996,
+        "lat": 33.9778,
+        "long": -86.5598,
+        "merch_lat": 34.918939,
+        "merch_long": -87.408388,
+        "trans_num": "ef04844dfee5b64f9002fff449e436b1",
+        "unix_time": 1385853238
+      },
+      "expected_score": 0.205021995126521
+    },
+    {
+      "event": {
+        "amt": 13.81,
+        "category": "food_dining",
+        "city_pop": 478,
+        "lat": 39.9972,
+        "long": -88.6962,
+        "merch_lat": 39.551176,
+        "merch_long": -87.865362,
+        "trans_num": "92cd0a589b7524b2e2e0f9e722d85fa2",
+        "unix_time": 1385927358
+      },
+      "expected_score": 0.07819106067728175
+    },
+    {
+      "event": {
+        "amt": 79.59,
+        "category": "gas_transport",
+        "city_pop": 9772,
+        "lat": 38.5677,
+        "long": -109.5271,
+        "merch_lat": 38.143015000000005,
+        "merch_long": -110.130455,
+        "trans_num": "04901329c2e5a291ca058fc27548e473",
+        "unix_time": 1385947016
+      },
+      "expected_score": 0.64959263714076
+    },
+    {
+      "event": {
+        "amt": 745.05,
+        "category": "misc_net",
+        "city_pop": 1920,
+        "lat": 55.4732,
+        "long": -133.1171,
+        "merch_lat": 56.134886,
+        "merch_long": -132.392044,
+        "trans_num": "4dcbabac2b9319533b45b3adb7e417f1",
+        "unix_time": 1386023174
+      },
+      "expected_score": 0.8774487471688142
+    },
+    {
+      "event": {
+        "amt": 993.4,
+        "category": "shopping_net",
+        "city_pop": 6434,
+        "lat": 36.4539,
+        "long": -94.118,
+        "merch_lat": 37.192427,
+        "merch_long": -93.791148,
+        "trans_num": "ee6e4dcbadd05ebc3b2c582c6f41d75f",
+        "unix_time": 1386026196
+      },
+      "expected_score": 0.9105986348861245
+    },
+    {
+      "event": {
+        "amt": 333.42,
+        "category": "grocery_pos",
+        "city_pop": 1920,
+        "lat": 55.4732,
+        "long": -133.1171,
+        "merch_lat": 55.853802,
+        "merch_long": -132.400924,
+        "trans_num": "e68abacbf9a321f9c0a16f2e543a98ef",
+        "unix_time": 1386029650
+      },
+      "expected_score": 0.7799599046139214
+    },
+    {
+      "event": {
+        "amt": 881.12,
+        "category": "shopping_net",
+        "city_pop": 1920,
+        "lat": 55.4732,
+        "long": -133.1171,
+        "merch_lat": 56.034742,
+        "merch_long": -132.408328,
+        "trans_num": "1ef0bac58f04ea3a2ae580e26e65795f",
+        "unix_time": 1386112287
+      },
+      "expected_score": 0.9002918613812757
+    },
+    {
+      "event": {
+        "amt": 51.05,
+        "category": "home",
+        "city_pop": 3228,
+        "lat": 44.8393,
+        "long": -69.2675,
+        "merch_lat": 45.264224,
+        "merch_long": -68.728047,
+        "trans_num": "9c7abede0d23b619414ce156ec7cb01d",
+        "unix_time": 1386262502
+      },
+      "expected_score": 0.15691710659306363
+    },
+    {
+      "event": {
+        "amt": 419.52,
+        "category": "entertainment",
+        "city_pop": 149,
+        "lat": 48.8878,
+        "long": -118.2105,
+        "merch_lat": 48.342876,
+        "merch_long": -118.35081,
+        "trans_num": "72f28fdacf2cdb29924861618f4d0479",
+        "unix_time": 1386287264
+      },
+      "expected_score": 0.5508496609487623
+    },
+    {
+      "event": {
+        "amt": 905.63,
+        "category": "misc_net",
+        "city_pop": 776,
+        "lat": 37.7681,
+        "long": -75.6664,
+        "merch_lat": 38.213846999999994,
+        "merch_long": -76.416574,
+        "trans_num": "b5fef5c69602146267644daf969f292c",
+        "unix_time": 1386373320
+      },
+      "expected_score": 0.8936829730174475
+    },
+    {
+      "event": {
+        "amt": 46.64,
+        "category": "grocery_net",
+        "city_pop": 1368,
+        "lat": 43.6849,
+        "long": -71.2551,
+        "merch_lat": 43.550278000000006,
+        "merch_long": -70.822942,
+        "trans_num": "dac84d69b425f7ba1d2f90df8c729b7a",
+        "unix_time": 1386396478
+      },
+      "expected_score": 0.39922327909418864
+    },
+    {
+      "event": {
+        "amt": 52.94,
+        "category": "gas_transport",
+        "city_pop": 2317,
+        "lat": 33.6751,
+        "long": -98.6576,
+        "merch_lat": 34.060522999999996,
+        "merch_long": -98.031438,
+        "trans_num": "fb1e3b4a239426a2e3e634e2108e9f00",
+        "unix_time": 1386407423
+      },
+      "expected_score": 0.5612932212289694
+    },
+    {
+      "event": {
+        "amt": 335.21,
+        "category": "grocery_pos",
+        "city_pop": 1139,
+        "lat": 40.507,
+        "long": -123.9743,
+        "merch_lat": 41.067689,
+        "merch_long": -124.228124,
+        "trans_num": "fa1c14fb78b764646b4af936f8511042",
+        "unix_time": 1386469704
+      },
+      "expected_score": 0.7797003911726523
+    },
+    {
+      "event": {
+        "amt": 315.25,
+        "category": "grocery_pos",
+        "city_pop": 2870,
+        "lat": 33.4783,
+        "long": -90.5142,
+        "merch_lat": 33.520087,
+        "merch_long": -89.52979,
+        "trans_num": "e243a942d157d7a42496894374c22694",
+        "unix_time": 1386471713
+      },
+      "expected_score": 0.7724352549985182
+    },
+    {
+      "event": {
+        "amt": 4.61,
+        "category": "shopping_net",
+        "city_pop": 4573,
+        "lat": 31.882,
+        "long": -88.9981,
+        "merch_lat": 30.886025,
+        "merch_long": -88.826471,
+        "trans_num": "538a7ec1230ccd429e8e2aa8ad3bba0f",
+        "unix_time": 1386546587
+      },
+      "expected_score": 0.09626814940910657
+    },
+    {
+      "event": {
+        "amt": 60.1,
+        "category": "shopping_pos",
+        "city_pop": 2526,
+        "lat": 31.929,
+        "long": -97.6443,
+        "merch_lat": 32.682759000000004,
+        "merch_long": -97.548038,
+        "trans_num": "41d2fb0a57a28995056c022751fb8adc",
+        "unix_time": 1386592048
+      },
+      "expected_score": 0.33383420829389004
+    },
+    {
+      "event": {
+        "amt": 17.51,
+        "category": "kids_pets",
+        "city_pop": 54767,
+        "lat": 28.5697,
+        "long": -80.8191,
+        "merch_lat": 27.635211,
+        "merch_long": -79.81970600000001,
+        "trans_num": "be11462e91e8e2f6bbbe404246bec32d",
+        "unix_time": 1386616364
+      },
+      "expected_score": 0.16591950609264777
+    },
+    {
+      "event": {
+        "amt": 10.97,
+        "category": "gas_transport",
+        "city_pop": 11256,
+        "lat": 39.047,
+        "long": -122.9328,
+        "merch_lat": 39.217949,
+        "merch_long": -122.002342,
+        "trans_num": "29b86851da4ca18ad6eb6a21cb194175",
+        "unix_time": 1386641564
+      },
+      "expected_score": 0.2574899775720628
+    },
+    {
+      "event": {
+        "amt": 7.68,
+        "category": "shopping_net",
+        "city_pop": 111,
+        "lat": 35.5762,
+        "long": -91.4539,
+        "merch_lat": 35.146874,
+        "merch_long": -90.836806,
+        "trans_num": "f2aef3b509e4e04b84f6893b97881a4c",
+        "unix_time": 1386703050
+      },
+      "expected_score": 0.12992775820822916
+    },
+    {
+      "event": {
+        "amt": 6.71,
+        "category": "health_fitness",
+        "city_pop": 111,
+        "lat": 35.5762,
+        "long": -91.4539,
+        "merch_lat": 35.100773,
+        "merch_long": -91.431718,
+        "trans_num": "8f49c498ba4ce0c3a7174ea1dce6355f",
+        "unix_time": 1386705793
+      },
+      "expected_score": 0.056836038078767054
+    },
+    {
+      "event": {
+        "amt": 69.17,
+        "category": "grocery_pos",
+        "city_pop": 4471,
+        "lat": 33.3364,
+        "long": -80.1859,
+        "merch_lat": 33.400783000000004,
+        "merch_long": -80.90737800000001,
+        "trans_num": "bb27d380c000c47d538c4078b7a50b10",
+        "unix_time": 1386727862
+      },
+      "expected_score": 0.4754125388056583
+    },
+    {
+      "event": {
+        "amt": 59.37,
+        "category": "grocery_net",
+        "city_pop": 291,
+        "lat": 46.5522,
+        "long": -96.7909,
+        "merch_lat": 47.498895000000005,
+        "merch_long": -97.091928,
+        "trans_num": "6e55b4b380c25092d75a42aa06d8ef3e",
+        "unix_time": 1386746111
+      },
+      "expected_score": 0.44601330964398495
+    },
+    {
+      "event": {
+        "amt": 81.23,
+        "category": "grocery_pos",
+        "city_pop": 135332,
+        "lat": 39.2335,
+        "long": -77.1458,
+        "merch_lat": 39.316844,
+        "merch_long": -76.57526899999999,
+        "trans_num": "6b36f4495d69ccd71d84f3ae0309ece6",
+        "unix_time": 1386815147
+      },
+      "expected_score": 0.5205046350210021
+    },
+    {
+      "event": {
+        "amt": 6.67,
+        "category": "gas_transport",
+        "city_pop": 1577385,
+        "lat": 40.7699,
+        "long": -73.9511,
+        "merch_lat": 40.039461,
+        "merch_long": -73.150942,
+        "trans_num": "888ca74a571ae8a64f09efa15333ed7a",
+        "unix_time": 1387068652
+      },
+      "expected_score": 0.19941851067030525
+    },
+    {
+      "event": {
+        "amt": 5.86,
+        "category": "personal_care",
+        "city_pop": 899,
+        "lat": 32.9396,
+        "long": -105.8189,
+        "merch_lat": 32.117016,
+        "merch_long": -105.869746,
+        "trans_num": "e411c78ff708a275e3ef37d9c133fa39",
+        "unix_time": 1387314323
+      },
+      "expected_score": 0.09475648825359247
+    },
+    {
+      "event": {
+        "amt": 838.93,
+        "category": "shopping_net",
+        "city_pop": 1140,
+        "lat": 40.5662,
+        "long": -80.2099,
+        "merch_lat": 39.788872,
+        "merch_long": -80.165622,
+        "trans_num": "2587654a81248dccf3cd3add48096ec2",
+        "unix_time": 1387320224
+      },
+      "expected_score": 0.8957923577262374
+    },
+    {
+      "event": {
+        "amt": 57.05,
+        "category": "grocery_net",
+        "city_pop": 3684,
+        "lat": 46.1966,
+        "long": -118.9017,
+        "merch_lat": 45.237619,
+        "merch_long": -118.801794,
+        "trans_num": "9806aeab52d652a13380d24ec94094a1",
+        "unix_time": 1387433521
+      },
+      "expected_score": 0.4451030836328754
+    },
+    {
+      "event": {
+        "amt": 83.83,
+        "category": "gas_transport",
+        "city_pop": 124967,
+        "lat": 40.6747,
+        "long": -74.2239,
+        "merch_lat": 39.854231,
+        "merch_long": -73.558049,
+        "trans_num": "4669633d4af0ce5ca615ef976aecccaf",
+        "unix_time": 1387445382
+      },
+      "expected_score": 0.6669800804571886
+    },
+    {
+      "event": {
+        "amt": 48.23,
+        "category": "travel",
+        "city_pop": 276896,
+        "lat": 39.5483,
+        "long": -119.7957,
+        "merch_lat": 39.781592,
+        "merch_long": -118.92495900000002,
+        "trans_num": "c32647ef6b6998de77312f94073158e8",
+        "unix_time": 1387580874
+      },
+      "expected_score": 0.6697072767098119
+    },
+    {
+      "event": {
+        "amt": 6.6,
+        "category": "gas_transport",
+        "city_pop": 14462,
+        "lat": 34.6323,
+        "long": -89.8855,
+        "merch_lat": 34.610104,
+        "merch_long": -89.27589,
+        "trans_num": "92364a31b4d19e614bf8b6ef31b2255a",
+        "unix_time": 1387684589
+      },
+      "expected_score": 0.18897541823106465
+    },
+    {
+      "event": {
+        "amt": 19.93,
+        "category": "home",
+        "city_pop": 13717,
+        "lat": 33.9349,
+        "long": -80.8449,
+        "merch_lat": 34.544391999999995,
+        "merch_long": -80.837002,
+        "trans_num": "6c20a5bbeaf837471a92d5526912f7a8",
+        "unix_time": 1387743501
+      },
+      "expected_score": 0.07831642230247099
+    },
+    {
+      "event": {
+        "amt": 4.14,
+        "category": "misc_net",
+        "city_pop": 324,
+        "lat": 37.9943,
+        "long": -88.9417,
+        "merch_lat": 37.158947999999995,
+        "merch_long": -89.625346,
+        "trans_num": "96928e1a91c16d032bf23323f62ccf5e",
+        "unix_time": 1387873863
+      },
+      "expected_score": 0.08065732126358849
+    },
+    {
+      "event": {
+        "amt": 1.59,
+        "category": "home",
+        "city_pop": 1766,
+        "lat": 30.592,
+        "long": -97.2893,
+        "merch_lat": 30.000499,
+        "merch_long": -96.320961,
+        "trans_num": "0cc1c770eb246376a981c132b5d7fbb3",
+        "unix_time": 1387925435
+      },
+      "expected_score": 0.013022708784765446
+    },
+    {
+      "event": {
+        "amt": 31.78,
+        "category": "personal_care",
+        "city_pop": 28278,
+        "lat": 45.3099,
+        "long": -122.9685,
+        "merch_lat": 45.3,
+        "merch_long": -122.690321,
+        "trans_num": "5d0136eaa3cbd2bc5cf127685691d673",
+        "unix_time": 1387987685
+      },
+      "expected_score": 0.3014100102519786
+    },
+    {
+      "event": {
+        "amt": 105.68,
+        "category": "misc_net",
+        "city_pop": 888,
+        "lat": 40.8626,
+        "long": -91.9534,
+        "merch_lat": 39.99876,
+        "merch_long": -91.36363,
+        "trans_num": "6867d8365f610d6cf39fdc31343689d4",
+        "unix_time": 1388144340
+      },
+      "expected_score": 0.5616809368969317
+    },
+    {
+      "event": {
+        "amt": 2.8,
+        "category": "shopping_pos",
+        "city_pop": 427,
+        "lat": 40.1151,
+        "long": -79.8627,
+        "merch_lat": 40.303483,
+        "merch_long": -79.677041,
+        "trans_num": "6e3f83425abc12c6baf440fa77e66517",
+        "unix_time": 1388199255
+      },
+      "expected_score": 0.04073899258448904
+    },
+    {
+      "event": {
+        "amt": 6.66,
+        "category": "home",
+        "city_pop": 509,
+        "lat": 41.4972,
+        "long": -98.7858,
+        "merch_lat": 42.227869,
+        "merch_long": -98.260699,
+        "trans_num": "8c012c3e60cc45750e83962ffc12c497",
+        "unix_time": 1388331557
+      },
+      "expected_score": 0.03262891877654351
+    },
+    {
+      "event": {
+        "amt": 161.28,
+        "category": "misc_net",
+        "city_pop": 230,
+        "lat": 37.2409,
+        "long": -82.7696,
+        "merch_lat": 36.35387,
+        "merch_long": -82.676457,
+        "trans_num": "6f3c2a8edc19e8dd08497cce5cfc9681",
+        "unix_time": 1388333358
+      },
+      "expected_score": 0.6457723549174544
+    },
+    {
+      "event": {
+        "amt": 1.55,
+        "category": "shopping_pos",
+        "city_pop": 144160,
+        "lat": 32.2768,
+        "long": -95.3031,
+        "merch_lat": 32.466004999999996,
+        "merch_long": -94.636365,
+        "trans_num": "34f67e196eb154aa5d8ebf491c862d1d",
+        "unix_time": 1388343419
+      },
+      "expected_score": 0.03112850962884742
+    }
+  ],
+  "model": "fraud-logreg",
+  "note": "Generated by ml/train_fraud.py. Each case is the event payload the producer emits (is_fraud excluded) plus scikit-learn's own score. The Go implementation must reproduce the score within tolerance. Positives are oversampled so the high-score tail is actually exercised.",
+  "schema_version": 1,
+  "tolerance": 1e-09
+}

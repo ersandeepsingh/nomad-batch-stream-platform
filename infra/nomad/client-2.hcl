@@ -1,9 +1,10 @@
 # Nomad client agent 2 — compute node.
 #
 # Stateless workload only: batch API, batch workers, fraud consumers. It
-# declares no host volumes, so the scheduler physically cannot place
-# PostgreSQL or Redis here. That is the constraint doing real work rather
-# than being asserted in a comment.
+# does not declare pgdata or redisdata, so the scheduler physically cannot
+# place PostgreSQL or Redis here. replaydata is the exception — a read-only
+# copy of the producer input, shared because all four agents share one VM
+# filesystem.
 #
 # See client-1.hcl for why data_dir, ports and the dynamic port range must be
 # unique per co-located client.
@@ -45,6 +46,16 @@ client {
 
   reserved {
     reserved_ports = "22,4646-4648,5646-5647,5656-5657,5666-5667"
+  }
+  # Replay dataset for the fraud producer. Read-only: the producer only reads
+  # it, and marking it so means a bug cannot corrupt the source data.
+  #
+  # Declared on every client rather than only the data node. All four agents
+  # share one VM filesystem here, so the compute nodes can read the same path;
+  # on separate machines this would have to be object storage instead.
+  host_volume "replaydata" {
+    path      = "/opt/nomad/volumes/replaydata"
+    read_only = true
   }
 }
 

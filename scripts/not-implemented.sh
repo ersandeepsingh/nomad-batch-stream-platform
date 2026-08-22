@@ -17,13 +17,10 @@ if [ -z "$target" ]; then
 fi
 
 case "$target" in
-  build)
-    milestone='building the service and producer artifacts'
-    ;;
   demo)
     milestone='the documented end-to-end demonstration'
     ;;
-  up | down | destroy | deploy | data | train | test)
+  up | down | destroy | deploy | data | train | test | build)
     # These were reserved and are now implemented in infra/scripts/. Reaching
     # this branch means a Makefile recipe still points here by mistake.
     printf 'ERROR: make %s is implemented; this script should no longer be called for it.\n' "$target" >&2

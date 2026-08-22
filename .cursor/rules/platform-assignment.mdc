@@ -77,8 +77,10 @@ Do not re-derive or contradict these; they were verified against a live cluster.
 - **Capacity is declared, not fingerprinted,** because three clients on one VM would each claim the
   whole machine and let the scheduler overcommit threefold. The per-client `cpu_total_compute` and
   `memory_total_mb` values must sum to less than the VM's real resources.
-- **Only `client-1` declares host volumes** (`pgdata`, `redisdata`). That is what pins the stateful
-  jobs; the compute nodes cannot host them even by accident.
+- **Only `client-1` declares the stateful host volumes** (`pgdata`, `redisdata`). That is what pins
+  Postgres and Redis; the compute nodes cannot host them even by accident. `replaydata` is declared
+  on every client (read-only) so the producer can run on compute. On separate machines that would
+  have to be object storage.
 - **Nomad native SD supports only `tcp` and `http` checks.** `script` checks are Consul-only. Never
   write a `script` check or a `command` field in a `check` block.
 - **Traefik: `providers.nomad.exposedByDefault` MUST stay `false`.** It defaults to true, which would

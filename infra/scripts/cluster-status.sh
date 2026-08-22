@@ -137,14 +137,28 @@ else
   vol_names=$(nomad_api "/v1/node/${data_node_id}" 2>/dev/null \
     | jq -r '(.HostVolumes // {}) | keys | sort | join(", ")' 2>/dev/null || true)
 
-  if [ -n "$vol_names" ]; then
+  if printf '%s' "$vol_names" | grep -q 'pgdata' && printf '%s' "$vol_names" | grep -q 'redisdata'; then
     ok "on client-1 (data): ${vol_names}"
   else
-    fail 'the data node fingerprinted no host volumes'
+    fail "the data node is missing pgdata/redisdata (fingerprinted: ${vol_names:-none})"
   fi
 
-  compute_vols=$(printf '%s' "$nodes_json" | jq -r '[.[] | select(.NodeClass == "compute")] | length')
-  info "  compute nodes declare no host volumes, so stateful jobs cannot be placed there (${compute_vols} nodes)"
+  # replaydata is declared on every client so the producer can run on
+  # compute. pgdata and redisdata must still be data-node-only — that is
+  # what pins Postgres and Redis.
+  compute_ids=$(printf '%s' "$nodes_json" | jq -r '.[] | select(.NodeClass == "compute") | .ID')
+  for nid in $compute_ids; do
+    [ -n "$nid" ] || continue
+    cvols=$(nomad_api "/v1/node/${nid}" 2>/dev/null \
+      | jq -r '(.HostVolumes // {}) | keys | sort | join(",")' 2>/dev/null || true)
+    if printf '%s' "$cvols" | grep -Eq 'pgdata|redisdata'; then
+      fail "a compute node fingerprinted a stateful volume (${cvols}); Postgres could be placed there"
+    fi
+    if ! printf '%s' "$cvols" | grep -q 'replaydata'; then
+      fail "a compute node has no replaydata volume; the producer cannot place"
+    fi
+  done
+  ok 'compute nodes have replaydata only — stateful jobs still cannot land there'
 fi
 
 # --- result ----------------------------------------------------------------

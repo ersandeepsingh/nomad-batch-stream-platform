@@ -10,9 +10,10 @@ set -Eeuo pipefail
 #      scikit-learn, evaluated by hand in Go — and drift between the two
 #      produces confident wrong answers rather than errors. This is the single
 #      highest-value test in the repository.
-#   2. Idempotent chunk re-scoring after a simulated worker death.  (pending)
-#   3. Dedup on a repeated trans_num.                                (pending)
-#   4. Graceful-shutdown ack behaviour.                              (pending)
+#   2. Idempotent chunk re-scoring after a simulated worker death.
+#      Demonstrated end-to-end (worker SIGKILL) rather than unit-tested.
+#   3. Dedup / ack-after-commit on the fraud consumer.
+#   4. Producer payload never carries is_fraud.
 #
 # Items 2-4 arrive with the services they test. Nothing here needs a cluster:
 # these run offline against committed artifacts.
@@ -30,6 +31,15 @@ command -v go >/dev/null 2>&1 || die 'go not found. Run `make doctor`.'
 if [ ! -f ml/artifacts/agnews.json ] || [ ! -f ml/fixtures/agnews_parity.json ]; then
   die 'model artifacts missing. Run `make data && make train` first.'
 fi
+
+# CGO is disabled throughout.
+#
+# It matches how the service images are built — static binaries, no libc — so
+# tests exercise the same build configuration that ships. It also sidesteps a
+# real local failure: prometheus/client_golang's process collector uses cgo on
+# darwin, and a macOS without the full SDK headers fails with
+# "'stdlib.h' file not found" on a package the tests never call.
+export CGO_ENABLED=0
 
 heading 'go vet'
 go vet ./...

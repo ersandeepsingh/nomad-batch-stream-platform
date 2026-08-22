@@ -45,6 +45,16 @@ client {
   reserved {
     reserved_ports = "22,4646-4648,5646-5647,5656-5657,5666-5667"
   }
+  # Replay dataset for the fraud producer. Read-only: the producer only reads
+  # it, and marking it so means a bug cannot corrupt the source data.
+  #
+  # Declared on every client rather than only the data node. All four agents
+  # share one VM filesystem here, so the compute nodes can read the same path;
+  # on separate machines this would have to be object storage instead.
+  host_volume "replaydata" {
+    path      = "/opt/nomad/volumes/replaydata"
+    read_only = true
+  }
 }
 
 ports {

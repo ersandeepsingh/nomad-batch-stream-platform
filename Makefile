@@ -36,7 +36,7 @@ INFRA_SCRIPTS := infra/scripts
 
 # Directories that are generated locally and never tracked. `make clean`
 # removes exactly these and nothing else.
-GENERATED_DIRS := ./build ./dist ./.tmp ./.cache ./coverage
+GENERATED_DIRS := ./build ./dist ./.tmp ./.cache ./coverage ./.tmp-image-tag
 
 # Paths excluded from `make tree`. Generated, vendored, or confidential.
 TREE_PRUNE := -name .git -o -name .vagrant -o -name .venv -o -name data \
@@ -46,9 +46,8 @@ TREE_PRUNE := -name .git -o -name .vagrant -o -name .venv -o -name data \
 .PHONY: help versions doctor tree \
         validate validate-layout validate-pins validate-shell ci clean \
         up down destroy cluster-status vm-shell \
-        deploy platform-status \
-        data train test \
-        build demo
+        build deploy platform-status stage-replay load-labels replay \
+        data train test demo
 
 # ---------------------------------------------------------------------------
 # Implemented targets
@@ -82,11 +81,14 @@ help:
 	@printf '  %-16s %s\n' 'test'  'Run the tests. Parity against scikit-learn is the important one.'
 	@printf '\n'
 	@printf 'Platform\n'
-	@printf '  %-16s %s\n' 'deploy'          'Deploy PostgreSQL and Redis, then run schema migrations.'
-	@printf '  %-16s %s\n' 'platform-status' 'Assert the data layer works. Exits non-zero if it does not.'
+	@printf '  %-16s %s\n' 'build'           'Build the service images inside the cluster VM.'
+	@printf '  %-16s %s\n' 'deploy'          'Deploy the platform: datastores, migrations, then services.'
+	@printf '  %-16s %s\n' 'platform-status' 'Assert the platform works. Exits non-zero if it does not.'
+	@printf '  %-16s %s\n' 'stage-replay'    'Copy the replay dataset onto the cluster host volume.'
+	@printf '  %-16s %s\n' 'load-labels'     'Load held-out fraud labels into ground_truth.'
+	@printf '  %-16s %s\n' 'replay'          'Dispatch the fraud producer and wait for the consumer to drain.'
 	@printf '\n'
 	@printf 'Reserved targets (not implemented; each exits non-zero)\n'
-	@printf '  %-16s %s\n' 'build' 'Build service and producer artifacts.'
 	@printf '  %-16s %s\n' 'demo'  'Run the documented end-to-end demonstration.'
 	@printf '\n'
 	@printf 'down, clean and destroy are distinct: down stops workloads, clean removes\n'
@@ -160,6 +162,15 @@ deploy:
 platform-status:
 	@$(INFRA_SCRIPTS)/platform-status.sh
 
+stage-replay:
+	@$(INFRA_SCRIPTS)/stage-replay-data.sh
+
+load-labels:
+	@$(INFRA_SCRIPTS)/load-ground-truth.sh
+
+replay:
+	@$(INFRA_SCRIPTS)/replay.sh $(ARGS)
+
 # ---------------------------------------------------------------------------
 # Reserved targets
 #
@@ -184,7 +195,7 @@ train:
 	@$(SCRIPTS)/train.sh
 
 build:
-	@$(SCRIPTS)/not-implemented.sh build
+	@$(INFRA_SCRIPTS)/build-images.sh
 
 test:
 	@$(SCRIPTS)/test.sh $(ARGS)

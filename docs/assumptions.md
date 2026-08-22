@@ -73,9 +73,9 @@ open-source provider. Full reasoning belongs in ADR-002.
 | Agent | node_class | HTTP | RPC | Dynamic ports | CPU | Memory | Host volumes |
 |---|---|---|---|---|---|---|---|
 | `server-1` | — | 4646 | 4647 | — | — | — | — |
-| `client-1` | `data` | 5646 | 5647 | 20000–21999 | 4000 MHz | 2800 MB | `pgdata`, `redisdata` |
-| `client-2` | `compute` | 5656 | 5657 | 22000–23999 | 4000 MHz | 1950 MB | none |
-| `client-3` | `compute` | 5666 | 5667 | 24000–25999 | 4000 MHz | 1950 MB | none |
+| `client-1` | `data` | 5646 | 5647 | 20000–21999 | 4000 MHz | 2800 MB | `pgdata`, `redisdata`, `replaydata` |
+| `client-2` | `compute` | 5656 | 5657 | 22000–23999 | 4000 MHz | 1950 MB | `replaydata` (read-only) |
+| `client-3` | `compute` | 5666 | 5667 | 24000–25999 | 4000 MHz | 1950 MB | `replaydata` (read-only) |
 
 ### Why capacity is declared rather than fingerprinted
 

@@ -108,6 +108,21 @@ job "redis" {
           # claim the rolling-deploy demo depends on. Refusing writes is a
           # loud failure; evicting is a silent one.
           "--maxmemory-policy", "noeviction",
+
+          # maxmemory MUST be set, and this is why.
+          #
+          # `maxmemory-policy` alone does nothing without a limit to apply it
+          # to. Without this line Redis grew unbounded during a 600k-event
+          # replay until the container hit its cgroup limit and the kernel
+          # OOM-killed it — observed here as `Exit Code: 137, "OOM Killed"`
+          # four times, then a restart backoff. The eviction policy never came
+          # into play because Redis never believed it was near a limit.
+          #
+          # Set below the allocation's memory so Redis reaches its own ceiling
+          # first and starts refusing writes — a loud, recoverable failure the
+          # producer reports — instead of being killed mid-stream, which loses
+          # the un-fsynced tail of the AOF.
+          "--maxmemory", "400mb",
         ]
       }
 
@@ -118,8 +133,20 @@ job "redis" {
       }
 
       resources {
-        cpu    = 200
-        memory = 256
+        # Sized for the stream, not for a cache.
+        #
+        # A full 1.85M-event replay at ~300 bytes per entry is well over
+        # 500 MB if nothing trims it, and entries are retained after being
+        # consumed so the group can be replayed. 512 MB holds a ~1.3M-entry
+        # working set; `--maxmemory 400mb` above makes Redis refuse writes
+        # before the cgroup limit is reached.
+        #
+        # This is a real capacity limit, not a comfortable margin: replaying
+        # the whole dataset without trimming will fill it. Documented in
+        # ADR-006's cost section rather than papered over.
+        cpu        = 200
+        memory     = 512
+        memory_max = 768
       }
     }
   }
