@@ -1,0 +1,18 @@
+# Offline training dependencies. These never ship: no service image contains
+# Python, and nothing in the cluster imports scikit-learn. The models cross the
+# language boundary as JSON (ADR-001), so this file exists only to make
+# `make data` and `make train` reproducible on a developer machine.
+#
+# Pinned exactly, for the same reason everything else is: a clean checkout
+# should produce the same model artifact on any machine and on any day.
+#
+# Upper bounds are deliberate. A scikit-learn minor upgrade can change
+# TfidfVectorizer's tokenisation or idf smoothing, which would silently break
+# parity with the hand-written Go forward pass. The parity test would catch it,
+# but pinning means it never gets that far.
+
+datasets==3.2.0
+pandas==2.2.3
+scikit-learn==1.6.1
+numpy==2.0.2
+pyarrow==18.1.0

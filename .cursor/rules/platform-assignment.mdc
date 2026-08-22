@@ -25,15 +25,15 @@ This is graded on architecture and judgement, not volume. Specifically:
 
 | Layer | Locked choice |
 |---|---|
-| Orchestrator | Nomad, OSS features only. No Enterprise-gated features. |
+| Orchestrator | Nomad **2.0.4**, OSS features only. No Enterprise-gated features. |
 | Ingress | Traefik **v3**, via the Nomad provider. Never a static file of routes. |
 | Service discovery | Nomad-native. **No Consul.** |
 | Relational store | PostgreSQL |
 | Broker | **Redis Streams** |
 | Services | **Go** (`batch-scorer`, `fraud-consumer`, `fraud-producer`) |
 | Training | **Python** + scikit-learn, offline only |
-| Cluster | Vagrant: 1 Nomad server + 3 Nomad clients |
-| Storage | Static host volumes |
+| Cluster | **Lima VM** (`vz`, arm64): 1 Nomad server + 3 Nomad client agents, all in one guest |
+| Storage | Static host volumes, on `client-1` only |
 
 Changing any of these means rewriting an ADR first. Do not quietly substitute a technology because it is
 easier in the moment.
@@ -60,7 +60,38 @@ easier in the moment.
 - **Overload is rejected with `429 Too Many Requests`** plus `Retry-After`. A single oversized submission
   gets `413`. Never queue unboundedly, never silently drop.
 - **Datasets are never committed.**
-- **JSON model artifacts are committed** under `models/` and baked into images at build time.
+- **JSON model artifacts are committed** under `ml/artifacts/` and baked into images at build time.
+
+## Cluster facts, established by running it
+
+Do not re-derive or contradict these; they were verified against a live cluster.
+
+- **Four Nomad agents share one Linux guest.** Anything per-agent must be unique or it collides:
+  `data_dir`, HTTP/RPC ports, dynamic port range, and `cgroup_parent`. The dynamic port range is the
+  one that fails sporadically rather than loudly.
+- **Ports:** server `4646/4647/4648`; clients `5646/5647`, `5656/5657`, `5666/5667`. Dynamic ranges
+  `20000-21999`, `22000-23999`, `24000-25999`.
+- **arm64 cannot fingerprint CPU frequency.** `cpu.totalcompute` reports `0`, and a client reporting
+  zero compute passes every health check while failing every placement with "dimension exhausted".
+  Every client config therefore sets `cpu_total_compute` explicitly. Never remove it.
+- **Capacity is declared, not fingerprinted,** because three clients on one VM would each claim the
+  whole machine and let the scheduler overcommit threefold. The per-client `cpu_total_compute` and
+  `memory_total_mb` values must sum to less than the VM's real resources.
+- **Only `client-1` declares host volumes** (`pgdata`, `redisdata`). That is what pins the stateful
+  jobs; the compute nodes cannot host them even by accident.
+- **Nomad native SD supports only `tcp` and `http` checks.** `script` checks are Consul-only. Never
+  write a `script` check or a `command` field in a `check` block.
+- **Traefik: `providers.nomad.exposedByDefault` MUST stay `false`.** It defaults to true, which would
+  publish an ingress route for PostgreSQL and Redis. Nothing errors; the routes just exist.
+- **Traefik's admin entrypoint MUST be named `traefik`.** `--api.insecure=true` binds the dashboard to
+  an entrypoint of exactly that name, creating it at `:8080` if absent. Any other name leaves the API
+  unreachable while `/ping` and the health check still pass.
+- **Traefik uses `network_mode = "host"`.** Nomad's docker driver publishes on the node IP, and Lima
+  only forwards `0.0.0.0` listeners. Removing this makes the ingress unreachable from the host with no
+  error anywhere.
+- **Migration DDL must be idempotent** (`CREATE TABLE IF NOT EXISTS`), and migrations are immutable —
+  editing an applied file aborts the deploy on a checksum mismatch. Adding a `.sql` also requires a
+  `template` block in `infra/jobs/db-migrate.nomad.hcl`, or it never runs.
 
 ## Where agents get Nomad wrong
 

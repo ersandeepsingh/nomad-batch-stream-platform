@@ -1,0 +1,35 @@
+[Unit]
+Description=Nomad client agent %i
+Documentation=https://developer.hashicorp.com/nomad/docs
+Wants=network-online.target docker.service
+After=network-online.target docker.service nomad-server.service
+ConditionFileNotEmpty=/etc/nomad.d/client-%i.hcl
+
+[Service]
+Type=notify
+ExecStart=/usr/local/bin/nomad agent -config=/etc/nomad.d/client-%i.hcl
+ExecReload=/bin/kill -HUP $MAINPID
+
+# `process` rather than `control-group`: systemd must not sweep up the task
+# processes Nomad supervises. Killing the cgroup here would take running
+# allocations down with the agent, which would make an agent restart look
+# like a workload failure.
+KillMode=process
+KillSignal=SIGINT
+TimeoutStopSec=30s
+
+Restart=on-failure
+RestartSec=2
+
+LimitNOFILE=65536
+LimitNPROC=infinity
+TasksMax=infinity
+OOMScoreAdjust=-1000
+
+# Nomad clients need root: cgroup management for the exec driver and socket
+# access for the docker driver.
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target

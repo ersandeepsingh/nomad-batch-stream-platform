@@ -32,6 +32,7 @@ MAKEFLAGS += --no-builtin-rules
 
 VERSIONS_FILE := versions.env
 SCRIPTS := scripts
+INFRA_SCRIPTS := infra/scripts
 
 # Directories that are generated locally and never tracked. `make clean`
 # removes exactly these and nothing else.
@@ -44,7 +45,10 @@ TREE_PRUNE := -name .git -o -name .vagrant -o -name .venv -o -name data \
 
 .PHONY: help versions doctor tree \
         validate validate-layout validate-pins validate-shell ci clean \
-        data train build test up deploy demo down destroy
+        up down destroy cluster-status vm-shell \
+        deploy platform-status \
+        data train test \
+        build demo
 
 # ---------------------------------------------------------------------------
 # Implemented targets
@@ -65,16 +69,25 @@ help:
 	@printf '  %-16s %s\n' 'ci'              'What CI runs. Currently an alias for validate.'
 	@printf '  %-16s %s\n' 'clean'           'Remove generated build directories. Never touches data or models.'
 	@printf '\n'
+	@printf 'Cluster lifecycle\n'
+	@printf '  %-16s %s\n' 'up'             'Bring up the Nomad cluster: 1 server + 3 clients in a Lima VM.'
+	@printf '  %-16s %s\n' 'cluster-status' 'Assert the cluster shape. Exits non-zero if it is wrong.'
+	@printf '  %-16s %s\n' 'vm-shell'       'Open a shell inside the cluster VM.'
+	@printf '  %-16s %s\n' 'down'           'Stop the cluster. Durable data survives.'
+	@printf '  %-16s %s\n' 'destroy'        'Delete the VM and all its state. Asks for confirmation.'
+	@printf '\n'
+	@printf 'Machine learning (offline; no Python ships)\n'
+	@printf '  %-16s %s\n' 'data'  'Download datasets into ./data. Never committed.'
+	@printf '  %-16s %s\n' 'train' 'Train models and export committed JSON artifacts.'
+	@printf '  %-16s %s\n' 'test'  'Run the tests. Parity against scikit-learn is the important one.'
+	@printf '\n'
+	@printf 'Platform\n'
+	@printf '  %-16s %s\n' 'deploy'          'Deploy PostgreSQL and Redis, then run schema migrations.'
+	@printf '  %-16s %s\n' 'platform-status' 'Assert the data layer works. Exits non-zero if it does not.'
+	@printf '\n'
 	@printf 'Reserved targets (not implemented; each exits non-zero)\n'
-	@printf '  %-16s %s\n' 'data'    'Download datasets into ./data without committing them.'
-	@printf '  %-16s %s\n' 'train'   'Train and export versioned JSON models.'
-	@printf '  %-16s %s\n' 'build'   'Build service and producer artifacts.'
-	@printf '  %-16s %s\n' 'test'    'Run unit, parity, integration and failure tests.'
-	@printf '  %-16s %s\n' 'up'      'Provision and start the local Nomad environment.'
-	@printf '  %-16s %s\n' 'deploy'  'Run migrations and deploy platform jobs.'
-	@printf '  %-16s %s\n' 'demo'    'Run the documented end-to-end demonstration.'
-	@printf '  %-16s %s\n' 'down'    'Stop workloads without destroying durable data.'
-	@printf '  %-16s %s\n' 'destroy' 'Destroy the local environment and its state.'
+	@printf '  %-16s %s\n' 'build' 'Build service and producer artifacts.'
+	@printf '  %-16s %s\n' 'demo'  'Run the documented end-to-end demonstration.'
 	@printf '\n'
 	@printf 'down, clean and destroy are distinct: down stops workloads, clean removes\n'
 	@printf 'generated build output, destroy discards the environment and its state.\n'
@@ -114,6 +127,40 @@ clean:
 	@printf 'note  data/ and ml/artifacts/ are deliberately left untouched\n'
 
 # ---------------------------------------------------------------------------
+# Cluster lifecycle
+#
+# down, clean and destroy are deliberately distinct:
+#   down    stops the cluster, durable data survives
+#   clean   removes generated build output on the host
+#   destroy deletes the VM and every byte of state in it
+# ---------------------------------------------------------------------------
+
+up:
+	@$(INFRA_SCRIPTS)/cluster-up.sh
+
+cluster-status:
+	@$(INFRA_SCRIPTS)/cluster-status.sh
+
+vm-shell:
+	@limactl shell nomad-cluster
+
+down:
+	@$(INFRA_SCRIPTS)/cluster-down.sh
+
+destroy:
+	@$(INFRA_SCRIPTS)/cluster-destroy.sh
+
+# ---------------------------------------------------------------------------
+# Platform
+# ---------------------------------------------------------------------------
+
+deploy:
+	@$(INFRA_SCRIPTS)/deploy.sh
+
+platform-status:
+	@$(INFRA_SCRIPTS)/platform-status.sh
+
+# ---------------------------------------------------------------------------
 # Reserved targets
 #
 # Each belongs to a later milestone and fails loudly with exit status 2. A
@@ -121,29 +168,26 @@ clean:
 # success in a transcript, which is worse than having no target at all.
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Machine learning (offline only — no Python ever ships)
+# ---------------------------------------------------------------------------
+
+# Extra arguments for the data downloader, e.g.
+#   make data ARGS="--only=agnews"
+#   make data ARGS="--force"
+ARGS ?=
+
 data:
-	@$(SCRIPTS)/not-implemented.sh data
+	@$(SCRIPTS)/fetch-data.sh $(ARGS)
 
 train:
-	@$(SCRIPTS)/not-implemented.sh train
+	@$(SCRIPTS)/train.sh
 
 build:
 	@$(SCRIPTS)/not-implemented.sh build
 
 test:
-	@$(SCRIPTS)/not-implemented.sh test
-
-up:
-	@$(SCRIPTS)/not-implemented.sh up
-
-deploy:
-	@$(SCRIPTS)/not-implemented.sh deploy
+	@$(SCRIPTS)/test.sh $(ARGS)
 
 demo:
 	@$(SCRIPTS)/not-implemented.sh demo
-
-down:
-	@$(SCRIPTS)/not-implemented.sh down
-
-destroy:
-	@$(SCRIPTS)/not-implemented.sh destroy

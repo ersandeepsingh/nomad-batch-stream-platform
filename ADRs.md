@@ -15,7 +15,7 @@ Nine records. Each one follows the format the brief asks for: **decision**, **al
 | ID | Decision | Status |
 |---|---|---|
 | [ADR-001](#adr-001--go-for-both-services-python-for-training-only) | Go for both services, Python for training only | Proposed — body empty |
-| [ADR-002](#adr-002--vagrant-cluster-topology-one-server-three-clients) | Vagrant cluster topology: one server, three clients | Proposed — body empty |
+| [ADR-002](#adr-002--lima-cluster-topology-one-server-three-clients) | Lima cluster topology: one server, three clients | Proposed — body empty, **decision changed** |
 | [ADR-003](#adr-003--nomad-native-service-discovery-no-consul) | Nomad-native service discovery, no Consul | Proposed — body empty |
 | [ADR-004](#adr-004--static-host-volumes-for-stateful-workloads) | Static host volumes for stateful workloads | Proposed — body empty |
 | [ADR-005](#adr-005--postgresql-as-the-batch-job-queue) | PostgreSQL as the batch job queue | Proposed — body empty |
@@ -74,6 +74,21 @@ TODO
 
 TODO
 
+> **Evidence now exists for the third question.** The forward pass is written and matches scikit-learn
+> **to 2.22e-16 across 200 held-out cases** — floating point epsilon, i.e. numerically identical, not
+> merely close. `ml/fixtures/agnews_parity.json` pins scikit-learn's own probability distributions and
+> `services/shared/model/model_test.go` replays them.
+>
+> Two details worth putting in the prose, because both were places the reimplementation could have gone
+> quietly wrong:
+>
+> - **Go's regexp could not express the tokenizer.** RE2's `\b` and `\w` are ASCII-only, so a direct
+>   transliteration of scikit-learn's `(?u)\b\w\w+\b` splits "café" into "caf". The tokenizer is a rune
+>   scan instead, exploiting that the pattern is just "maximal runs of word characters, length ≥ 2".
+> - **`Load` rejects artifacts it cannot faithfully score** — `sublinear_tf`, a different `norm`, a
+>   different `token_pattern`. Without that, changing the training script would produce a service that
+>   starts happily and scores with the wrong maths forever.
+
 ### What it costs
 
 <!-- Be specific and uncomfortable. Candidates:
@@ -86,34 +101,45 @@ TODO
 
 ---
 
-## ADR-002 — Vagrant cluster topology: one server, three clients
+## ADR-002 — Lima cluster topology: one server, three clients
 
 - **Status:** Proposed
 - **Date:** TODO
 - **Relates to:** acceptance S1, S7, S8, P1.1
+- **Supersedes:** the Vagrant four-VM topology this record originally proposed
 
 ### Context
 
 <!-- The brief: everything comes up on a machine we control, from a clean checkout, with a documented
      command; at least 3 Nomad client agents "even if they sit on one host", because placement
-     constraints should mean something. -->
+     constraints should mean something. Note that the brief explicitly permits "a Vagrantfile,
+     multipass script, or docker-compose'd Nomad cluster" — Vagrant was never required. -->
 
 TODO
 
-> **Open item — needs a manual decision.** `versions.env` currently pins `NOMAD_VERSION=1.10.5`. The
-> brief permits 1.10+ **or** 2.x, so choosing 1.10.x over 2.x is a real decision that belongs in this
-> record and has not been made yet. Two things to settle before this ADR can be accepted:
+> **Facts established while building this. Reasoning still to be written.**
 >
-> 1. **Confirm the pin exists and is the intended patch release.** It was written offline and has not
->    been checked against upstream release listings.
-> 2. **Justify 1.10.x rather than 2.x**, or change the pin. This matters beyond preference: the `service`
->    and `check` block syntax and the Traefik Nomad provider's expectations differ across major versions,
->    and this is precisely the area the brief flags as where agent-generated stanzas go wrong.
+> The original proposal here was Vagrant with four VMs. That was abandoned during implementation, and
+> the record needs to say why in your own words. What forced it:
+>
+> - **The host is an Apple M1 Pro, 16 GB RAM, with under 10 GB free disk.** Four Ubuntu VMs did not fit
+>   on disk, independently of anything else.
+> - **Vagrant on Apple Silicon has no good open-source provider.** VirtualBox 7.1+ runs on arm64 but
+>   only with arm64 guests, and arm64 boxes are scarce. The viable path is the QEMU provider plus
+>   `socket_vmnet`; Parallels and VMware Fusion cost money. Neither Vagrant nor VirtualBox was installed
+>   on this machine, but Lima was.
+> - **Nomad 1.10.5 was verified to exist**, closing the earlier open item — but it is the *last*
+>   community release of the 1.10 line. Everything from 1.10.6 (November 2025) through 1.10.14 (July
+>   2026) is Enterprise-only, while 2.0.0–2.0.4 are community releases. The pin moved to **2.0.4**.
+> - **Nomad 2.0.0 has no breaking-changes section.** It is the renumbering milestone under IBM's
+>   Version-Modification-Fix model, not a rewrite, so 1.11.x configuration syntax carries forward.
 
 ### Decision
 
-<!-- One Nomad server VM plus three client VMs. Name the node classes / meta and what each client is for
-     (data node with the host volumes and ingress; two compute nodes). State the Nomad version pinned. -->
+<!-- One Lima VM (vmType: vz, arm64, 4 vCPU, 8 GiB) running four Nomad agents as systemd services:
+     one server plus three clients. Name the node classes and what each client is for — client-1 is the
+     data node carrying the host volumes and ingress, client-2 and client-3 are interchangeable compute.
+     State the Nomad version and why 2.0.4 rather than 1.10.5. -->
 
 TODO
 
@@ -121,28 +147,39 @@ TODO
 
 | Alternative | Evaluated on | Rejected because |
 |---|---|---|
-| docker-compose'd Nomad cluster (containers, not VMs) | TODO | TODO |
-| Multipass script | TODO | TODO |
-| Three Nomad clients as separate agents on a single host | TODO | TODO |
-| Three servers for a real raft quorum | TODO | TODO |
+| Vagrant + QEMU provider + `socket_vmnet`, four VMs | Matches the original plan; closest to "real" separate nodes | TODO — disk, and the Apple Silicon provider chain |
+| Vagrant + VirtualBox, four VMs | The conventional answer | TODO — arm64 guest-only, scarce boxes |
+| Parallels or VMware Fusion provider | Mature on Apple Silicon | TODO — paid |
+| Nomad agents as Docker containers sharing the host daemon | Lightest possible | TODO — weaker isolation, Docker-in-Docker story |
+| Three separate Lima VMs, one client each | Genuine node isolation | TODO — disk and RAM budget |
+| Three Nomad servers for a real raft quorum | Survives a server loss | TODO |
 
 ### Why
 
 <!-- Answer concretely:
-     - Why VMs rather than containers-in-containers, given Docker workloads run on the clients?
-     - Why one server rather than three, when the brief permits either?
+     - Why a VM at all rather than containers, given the clients themselves run Docker workloads?
+     - Why one VM rather than three or four, and what is genuinely lost by co-locating?
+     - The brief allows 3 clients "even if they sit on one host" — is that a concession we are leaning
+       on, or is it actually sufficient for what the exercise tests? Answer honestly.
      - What does the data/compute split buy that homogeneous clients would not?
-     - Host resource budget: does this actually fit on a normal laptop? -->
+     - Why Nomad 2.0.4 over the 1.10.x LTS line, given the brief permits either? -->
 
 TODO
 
 ### What it costs
 
-<!-- Candidates:
+<!-- Candidates, several now demonstrated rather than hypothetical:
      - A single Nomad server is a single point of failure; losing it loses scheduling and the variables store.
-     - Four VMs is a heavy footprint and a slow `make up` compared to compose.
-     - Pinning the data node makes it a single point of failure for Postgres, Redis AND ingress simultaneously.
-     - Vagrant/VirtualBox is an extra host dependency and is awkward on Apple Silicon — say what was done about it. -->
+     - Co-located clients share one kernel, one Docker daemon and one page cache. A "node failure" demo
+       kills an agent, not a machine — say plainly what that does and does not prove.
+     - Capacity has to be hand-declared and hand-divided (cpu_total_compute, memory_total_mb) because
+       three clients on one host would each claim the whole machine. Those numbers are now a thing that
+       can silently drift from the VM's real size.
+     - arm64 cannot fingerprint CPU frequency, so cpu_total_compute is load-bearing rather than an
+       optimisation. Remove it and the cluster looks healthy and schedules nothing.
+     - client-1 is simultaneously the storage node, the ingress node and the observability node. That is
+       three single points of failure wearing one hat.
+     - The host had ~5 GB free disk after bring-up. Say what happens when the container images land. -->
 
 TODO
 
@@ -186,6 +223,18 @@ TODO
 
 TODO
 
+> **Answered in practice:** services address each other with a `template` block using the
+> `nomadService` function. The migration job resolves PostgreSQL's address that way rather than
+> hardcoding a host, and the template blocking until the service registers also orders the migration
+> behind the database for free. No DNS, no Consul.
+>
+> **A cost this choice actually imposed, discovered while building:** Nomad native SD supports only
+> `tcp` and `http` checks. `script` checks are Consul-only. A TCP check on PostgreSQL passes while the
+> server is still recovering, so choosing Nomad SD directly weakened the health check on the one
+> component where a deep check would matter most. Worked around by asserting query-level health in the
+> migration job and in `make platform-status`, but it belongs in this record's cost section rather than
+> being quietly absorbed. Tracked as gap G11.
+
 ### What it costs
 
 <!-- Candidates:
@@ -211,6 +260,18 @@ TODO
      Redis AOF and the Prometheus TSDB face the same question. -->
 
 TODO
+
+> **Now built and verified. Reasoning still to be written.**
+>
+> Static host volumes `pgdata` and `redisdata` are declared on `client-1` only, and both stateful jobs
+> claim them. Demonstrated: a row written to `batch_jobs` survived `nomad job stop -purge postgres`
+> followed by a redeploy, and the scheduler rejects the compute nodes with
+> `missing compatible host volumes`.
+>
+> Two things worth capturing in the cost section:
+> - `migrate { max_parallel = 0 }` is set on both, because there is genuinely nowhere else for them to
+>   go. A node drain does not relocate them; it strands them.
+> - Prometheus and Grafana storage is still undecided (gap G6). Nothing forces a choice yet.
 
 ### Decision
 

@@ -1,0 +1,28 @@
+[Unit]
+Description=Nomad server agent
+Documentation=https://developer.hashicorp.com/nomad/docs
+Wants=network-online.target
+After=network-online.target
+ConditionFileNotEmpty=/etc/nomad.d/server.hcl
+
+[Service]
+Type=notify
+ExecStart=/usr/local/bin/nomad agent -config=/etc/nomad.d/server.hcl
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=process
+
+# The server holds raft state. Give it time to shut down cleanly rather than
+# being killed mid-write.
+KillSignal=SIGINT
+TimeoutStopSec=30s
+
+Restart=on-failure
+RestartSec=2
+
+LimitNOFILE=65536
+LimitNPROC=infinity
+TasksMax=infinity
+OOMScoreAdjust=-1000
+
+[Install]
+WantedBy=multi-user.target

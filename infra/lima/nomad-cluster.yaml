@@ -1,0 +1,105 @@
+# Lima VM hosting the whole Nomad cluster.
+#
+# One Linux VM runs four Nomad agents as separate systemd services: one server
+# and three clients. The assignment explicitly permits this — "at least 3 Nomad
+# client agents, even if they sit on one host" — and the clients are real,
+# independently addressable agents with their own data directories, node
+# classes and host volumes, so placement constraints do real work.
+#
+# Why a VM at all rather than containers: Nomad clients need a real Linux
+# kernel for cgroup management and the Docker task driver. Why one VM rather
+# than four: see ADR-002.
+#
+# The image list is inherited from Lima's own Ubuntu 24.04 template, which
+# carries upstream digests and a dated-release/latest fallback pair. Copying
+# a URL here instead would rot silently the next time Canonical republishes.
+# `template:` not `template://` — the latter is deprecated since Lima v2.0 and
+# emits a warning while still working, which is the kind of thing that quietly
+# stops working on a later upgrade.
+base: template:_images/ubuntu-24.04
+
+# Apple Virtualization.framework. Native arm64 on Apple Silicon with no
+# emulation layer, which is the whole reason this approach is viable on an M1
+# where the Vagrant provider story is not.
+vmType: "vz"
+
+# The three Nomad clients divide these resources explicitly in their agent
+# configs rather than each fingerprinting the whole machine. If you change
+# either number here, update cpu_total_compute and memory_total_mb in
+# infra/nomad/client-*.hcl to match, or the scheduler's view of the cluster
+# will drift from what the VM actually has.
+cpus: 4
+memory: "8GiB"
+
+# Sparse: the qcow2 grows on demand rather than preallocating. It still cannot
+# exceed the host's free space, so scripts/cluster-up.sh checks that before
+# creating the VM.
+disk: "20GiB"
+
+# No host filesystem mounts. Configuration is pushed in with `limactl copy`,
+# which is explicit about what crosses the boundary and avoids virtiofs
+# ownership surprises on files that systemd and Nomad need to own.
+mounts: []
+
+# Lima ships containerd by default. We install Docker instead, because the
+# Nomad docker task driver is what every jobspec in this repository targets.
+containerd:
+  system: false
+  user: false
+
+# Do not pull the developer's personal SSH public keys into the guest. Lima
+# generates its own key pair for this instance.
+ssh:
+  loadDotSSHPubKeys: false
+
+portForwards:
+  # Nomad server HTTP API. This is what NOMAD_ADDR points at from the host.
+  - guestPort: 4646
+    hostIP: "127.0.0.1"
+    hostPort: 4646
+
+  # Client agent HTTP APIs, forwarded for diagnosis: per-client metrics and
+  # allocation inspection without shelling into the VM.
+  - guestPort: 5646
+    hostIP: "127.0.0.1"
+    hostPort: 5646
+  - guestPort: 5656
+    hostIP: "127.0.0.1"
+    hostPort: 5656
+  - guestPort: 5666
+    hostIP: "127.0.0.1"
+    hostPort: 5666
+
+  # Traefik's ingress entrypoint. Bound to 8080 on the host because macOS
+  # reserves ports below 1024 for root.
+  #
+  # This only works because the Traefik job uses `network_mode = "host"`.
+  # Nomad's docker driver otherwise publishes on the node's own IP rather than
+  # 0.0.0.0, and Lima's forwarder skips those — it logs
+  # "Not forwarding TCP 192.168.5.15:80" and the rule below silently does
+  # nothing.
+  - guestPort: 80
+    hostIP: "127.0.0.1"
+    hostPort: 8080
+
+  # Traefik dashboard, API, /ping and /metrics.
+  - guestPort: 8081
+    hostIP: "127.0.0.1"
+    hostPort: 8081
+
+  # Everything else stays inside the VM. Allocation ports are never forwarded,
+  # so an application is reachable from the host only through Traefik. This is
+  # what makes "all external HTTP goes through the ingress" an enforced
+  # property rather than a convention.
+  - guestPortRange: [1, 65535]
+    ignore: true
+
+message: |
+  The Nomad cluster VM is running.
+
+    export NOMAD_ADDR=http://127.0.0.1:4646
+    nomad node status
+
+  If the nomad CLI is not installed on your host, use:
+
+    make cluster-status

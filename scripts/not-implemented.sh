@@ -17,32 +17,17 @@ if [ -z "$target" ]; then
 fi
 
 case "$target" in
-  data)
-    milestone='dataset download into ./data, never committed to the repository'
-    ;;
-  train)
-    milestone='reproducible model training and versioned JSON export into ./ml/artifacts'
-    ;;
   build)
     milestone='building the service and producer artifacts'
-    ;;
-  test)
-    milestone='unit, parity, integration and failure tests'
-    ;;
-  up)
-    milestone='provisioning and starting the local Nomad environment'
-    ;;
-  deploy)
-    milestone='running schema migrations and deploying the platform jobs'
     ;;
   demo)
     milestone='the documented end-to-end demonstration'
     ;;
-  down)
-    milestone='stopping workloads while leaving durable data intact'
-    ;;
-  destroy)
-    milestone='explicitly destroying the local environment and its state'
+  up | down | destroy | deploy | data | train | test)
+    # These were reserved and are now implemented in infra/scripts/. Reaching
+    # this branch means a Makefile recipe still points here by mistake.
+    printf 'ERROR: make %s is implemented; this script should no longer be called for it.\n' "$target" >&2
+    exit 2
     ;;
   *)
     printf 'ERROR: %s is not a recognised reserved target.\n' "$target" >&2

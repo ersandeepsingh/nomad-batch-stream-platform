@@ -1,0 +1,17 @@
+# SHA256 checksums for the pinned Nomad release archives.
+#
+# Format is exactly what `sha256sum -c` expects, so the provisioner verifies
+# the download with the standard tool rather than a hand-rolled comparison.
+#
+# Source: https://releases.hashicorp.com/nomad/2.0.4/nomad_2.0.4_SHA256SUMS
+#
+# Both architectures are listed so the provisioner works on an Apple Silicon
+# host (arm64 guest) and on an x86 CI runner (amd64 guest) without editing.
+#
+# When NOMAD_VERSION in versions.env changes, add the new lines here. The
+# provisioner looks up the exact filename it is about to download and aborts
+# if there is no matching line, so a forgotten update fails loudly instead of
+# installing an unverified binary.
+
+406354fcc7cb77d6169cdfec13dc15cd440dd6486f88d10d28c1d3b17a254bea  nomad_2.0.4_linux_arm64.zip
+f6b0d555f65de7d81ef3274d7d7dfcad6ff24d6e6214a806deb5c50b909e47b7  nomad_2.0.4_linux_amd64.zip

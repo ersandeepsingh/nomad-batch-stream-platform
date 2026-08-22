@@ -116,6 +116,130 @@ require_executable scripts/validate-layout.sh
 require_executable scripts/validate-pins.sh
 require_executable scripts/validate-shell.sh
 
+# --- cluster provisioning ---------------------------------------------------
+
+require_file infra/lima/nomad-cluster.yaml
+require_file infra/nomad/server.hcl
+require_file infra/nomad/client-1.hcl
+require_file infra/nomad/client-2.hcl
+require_file infra/nomad/client-3.hcl
+require_file infra/nomad/checksums.txt
+require_file infra/nomad/systemd/nomad-server.service
+require_file infra/nomad/systemd/nomad-client@.service
+
+require_file infra/scripts/cluster-common.sh
+require_executable infra/scripts/cluster-up.sh
+require_executable infra/scripts/cluster-down.sh
+require_executable infra/scripts/cluster-destroy.sh
+require_executable infra/scripts/cluster-status.sh
+require_executable infra/scripts/provision-vm.sh
+
+# --- machine learning -------------------------------------------------------
+#
+# Datasets are never committed; model artifacts always are. Both halves of that
+# rule are asserted, because either one silently breaking is a problem: a
+# committed dataset bloats the repository, and a missing artifact means a clean
+# checkout cannot build a working service.
+
+require_file go.mod
+require_file ml/requirements.txt
+require_file ml/fetch_data.py
+require_file ml/train_agnews.py
+require_file ml/artifacts/agnews.json
+require_file ml/fixtures/agnews_parity.json
+require_file services/shared/model/model.go
+require_file services/shared/model/tfidf.go
+require_file services/shared/model/model_test.go
+require_executable scripts/fetch-data.sh
+require_executable scripts/train.sh
+require_executable scripts/test.sh
+require_file scripts/python-env.sh
+
+if in_git_repo; then
+  # A dataset that reached the index would be a real problem: the brief says
+  # not to commit them, and they are hundreds of megabytes.
+  if git ls-files --error-unmatch data >/dev/null 2>&1; then
+    fail 'files under data/ are tracked by Git; datasets must never be committed'
+  fi
+  if ! git check-ignore -q data/probe 2>/dev/null; then
+    fail 'data/ is not git-ignored; a `make data` run would stage the datasets'
+  fi
+
+  # Conversely, the model artifacts must NOT be ignored — a clean checkout
+  # needs them to build a working service without retraining.
+  if git check-ignore -q ml/artifacts/agnews.json 2>/dev/null; then
+    fail 'ml/artifacts/agnews.json is git-ignored; model artifacts are meant to be committed'
+  fi
+fi
+
+# --- platform data layer ----------------------------------------------------
+
+require_file infra/jobs/postgres.nomad.hcl
+require_file infra/jobs/redis.nomad.hcl
+require_file infra/jobs/db-migrate.nomad.hcl
+require_file infra/jobs/traefik.nomad.hcl
+require_file infra/scripts/run-migrations.sh
+require_executable infra/scripts/deploy.sh
+require_executable infra/scripts/platform-status.sh
+
+# Every migration must be wired into the migration job. HCL2's file() reads
+# each .sql explicitly, so adding a migration without adding its template block
+# produces a migration that silently never runs — a failure with no error
+# message anywhere. Catch it offline instead.
+if [ -d db/migrations ] && [ -f infra/jobs/db-migrate.nomad.hcl ]; then
+  migration_count=0
+  for sql in db/migrations/*.sql; do
+    [ -f "$sql" ] || continue
+    migration_count=$((migration_count + 1))
+    base=$(basename "$sql")
+    if ! grep -q "db/migrations/${base}" infra/jobs/db-migrate.nomad.hcl; then
+      fail "db/migrations/${base} has no template block in infra/jobs/db-migrate.nomad.hcl; it would never run"
+    fi
+  done
+  if [ "$migration_count" -eq 0 ]; then
+    fail 'db/migrations/ contains no .sql files'
+  fi
+fi
+
+# Conversely, no jobspec may carry a literal credential. The Postgres password
+# must come from a Nomad variable at render time.
+if [ -d infra/jobs ]; then
+  if grep -rInE '(POSTGRES_PASSWORD|PGPASSWORD)[[:space:]]*=[[:space:]]*["'"'"']?[A-Za-z0-9]' infra/jobs >/dev/null 2>&1; then
+    fail 'a literal password appears in infra/jobs; it must be read from a Nomad variable'
+  fi
+fi
+
+# Traefik routes must be discovered, never hand-written. The brief is explicit:
+# "Routes are discovered from service registration, not hand-written."
+if [ -d infra/traefik ]; then
+  if grep -rIlE '^[[:space:]]*(http:|\[http\.routers\]|routers:)' infra/traefik 2>/dev/null | grep -q .; then
+    fail 'infra/traefik contains a static route definition; routes must come from Nomad service tags'
+  fi
+fi
+
+# Traefik v2 tag syntax in a v3 configuration is the failure mode the brief
+# names directly. v2 used traefik.frontend.* and traefik.backend.*; both are
+# silently ignored by v3, so a route simply never appears with no error.
+if [ -d infra/jobs ]; then
+  if grep -rInE 'traefik\.(frontend|backend)\.' infra/jobs >/dev/null 2>&1; then
+    fail 'Traefik v2 tag syntax (traefik.frontend.* / traefik.backend.*) found in infra/jobs; v3 ignores these silently'
+  fi
+fi
+
+# The Nomad archive checksum must exist for the version actually pinned.
+# Bumping NOMAD_VERSION without adding checksums would otherwise only surface
+# midway through a bring-up.
+if [ -f versions.env ] && [ -f infra/nomad/checksums.txt ]; then
+  pinned_nomad=$(sed -n 's/^NOMAD_VERSION=\(.*\)$/\1/p' versions.env | head -n 1)
+  if [ -n "$pinned_nomad" ]; then
+    for arch in arm64 amd64; do
+      if ! grep -q "  nomad_${pinned_nomad}_linux_${arch}.zip\$" infra/nomad/checksums.txt; then
+        fail "no checksum in infra/nomad/checksums.txt for nomad_${pinned_nomad}_linux_${arch}.zip"
+      fi
+    done
+  fi
+fi
+
 # --- the confidential assignment reference must stay out of Git -------------
 #
 # Only the ignore rule is asserted. The reference file itself is not required
