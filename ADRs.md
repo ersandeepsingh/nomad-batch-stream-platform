@@ -271,7 +271,9 @@ TODO
 > Two things worth capturing in the cost section:
 > - `migrate { max_parallel = 0 }` is set on both, because there is genuinely nowhere else for them to
 >   go. A node drain does not relocate them; it strands them.
-> - Prometheus and Grafana storage is still undecided (gap G6). Nothing forces a choice yet.
+> - Prometheus and Grafana are deliberately ephemeral (gap G6 closed). Scrape config and the
+>   dashboard JSON are provisioned from git. Losing the TSDB on restart is acceptable for a local
+>   demo; a host volume would be a new decision, not a silent addition.
 
 ### Decision
 

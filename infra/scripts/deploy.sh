@@ -69,6 +69,9 @@ stage_deploy_files() {
   in_guest rm -rf "$GUEST_DEPLOY_DIR"
   in_guest mkdir -p "${GUEST_DEPLOY_DIR}/infra/jobs" \
                     "${GUEST_DEPLOY_DIR}/infra/scripts" \
+                    "${GUEST_DEPLOY_DIR}/infra/prometheus" \
+                    "${GUEST_DEPLOY_DIR}/infra/grafana/dashboards" \
+                    "${GUEST_DEPLOY_DIR}/infra/grafana/provisioning/dashboards" \
                     "${GUEST_DEPLOY_DIR}/db/migrations"
 
   limactl copy "${REPO_ROOT}/infra/jobs/"*.nomad.hcl \
@@ -76,6 +79,15 @@ stage_deploy_files() {
 
   limactl copy "${REPO_ROOT}/infra/scripts/run-migrations.sh" \
     "${LIMA_INSTANCE}:${GUEST_DEPLOY_DIR}/infra/scripts/"
+
+  limactl copy "${REPO_ROOT}/infra/prometheus/prometheus.yml" \
+    "${LIMA_INSTANCE}:${GUEST_DEPLOY_DIR}/infra/prometheus/"
+
+  limactl copy "${REPO_ROOT}/infra/grafana/dashboards/platform.json" \
+    "${LIMA_INSTANCE}:${GUEST_DEPLOY_DIR}/infra/grafana/dashboards/"
+
+  limactl copy "${REPO_ROOT}/infra/grafana/provisioning/dashboards/dashboards.yml" \
+    "${LIMA_INSTANCE}:${GUEST_DEPLOY_DIR}/infra/grafana/provisioning/dashboards/"
 
   limactl copy "${REPO_ROOT}/db/migrations/"*.sql \
     "${LIMA_INSTANCE}:${GUEST_DEPLOY_DIR}/db/migrations/"
@@ -304,6 +316,17 @@ main() {
   heading 'Traefik'
   run_job traefik
   wait_for_service_health traefik 120
+
+  # Prometheus first, then Grafana. Grafana's datasource template blocks
+  # on the prometheus service; submitting them in the other order leaves
+  # Grafana waiting on a service that has not been registered yet, and
+  # the first-image pull of both is the long pole of a clean deploy.
+  heading 'Observability'
+  run_job prometheus
+  wait_for_service_health prometheus 360
+
+  run_job grafana
+  wait_for_service_health grafana 360
 
   # Migrations run before the services start, so the schema is always at
   # least as new as the code that depends on it.

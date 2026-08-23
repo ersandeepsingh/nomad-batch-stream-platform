@@ -63,7 +63,9 @@ job "batch-worker" {
       # Deliberately NOT exposed through Traefik. This endpoint is metrics and
       # readiness; there is no reason for it to be reachable from outside.
       # Omitting traefik.enable=true is sufficient because the Traefik job
-      # sets exposedByDefault=false.
+      # sets exposedByDefault=false. The `metrics` tag is what Prometheus's
+      # Nomad SD keep-rule matches on.
+      tags = ["metrics"]
 
       check {
         name     = "batch-worker-ready"

@@ -70,6 +70,7 @@ job "batch-api" {
         "traefik.http.routers.batch.entrypoints=web",
         "traefik.http.routers.batch.middlewares=batch-strip@nomad",
         "traefik.http.middlewares.batch-strip.stripprefix.prefixes=/batch",
+        "metrics",
       ]
 
       # /readyz, not /healthz. Readiness probes the database for real, so an

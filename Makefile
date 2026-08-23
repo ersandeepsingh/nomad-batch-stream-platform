@@ -87,21 +87,21 @@ help:
 	@printf '  %-16s %s\n' 'stage-replay'    'Copy the replay dataset onto the cluster host volume.'
 	@printf '  %-16s %s\n' 'load-labels'     'Load held-out fraud labels into ground_truth.'
 	@printf '  %-16s %s\n' 'replay'          'Dispatch the fraud producer and wait for the consumer to drain.'
-	@printf '\n'
-	@printf 'Reserved targets (not implemented; each exits non-zero)\n'
-	@printf '  %-16s %s\n' 'demo'  'Run the documented end-to-end demonstration.'
+	@printf '  %-16s %s\n' 'demo'            'Run the documented walkthrough (cluster, 120k, kill, lag, rollout).'
 	@printf '\n'
 	@printf 'down, clean and destroy are distinct: down stops workloads, clean removes\n'
 	@printf 'generated build output, destroy discards the environment and its state.\n'
 
 versions:
 	@test -f '$(VERSIONS_FILE)' || { printf 'ERROR %s is missing; version pins cannot be read.\n' '$(VERSIONS_FILE)' >&2; exit 1; }
-	@printf '%-12s%s\n' 'Nomad:'      '$(NOMAD_VERSION)'
-	@printf '%-12s%s\n' 'Traefik:'    '$(TRAEFIK_VERSION)'
-	@printf '%-12s%s\n' 'PostgreSQL:' '$(POSTGRES_VERSION)'
-	@printf '%-12s%s\n' 'Redis:'      '$(REDIS_VERSION)'
-	@printf '%-12s%s\n' 'Go:'         '$(GO_VERSION)'
-	@printf '%-12s%s\n' 'Python:'     '$(PYTHON_VERSION)'
+	@printf '%-12s%s\n' 'Nomad:'       '$(NOMAD_VERSION)'
+	@printf '%-12s%s\n' 'Traefik:'     '$(TRAEFIK_VERSION)'
+	@printf '%-12s%s\n' 'PostgreSQL:'  '$(POSTGRES_VERSION)'
+	@printf '%-12s%s\n' 'Redis:'       '$(REDIS_VERSION)'
+	@printf '%-12s%s\n' 'Prometheus:'  '$(PROMETHEUS_VERSION)'
+	@printf '%-12s%s\n' 'Grafana:'     '$(GRAFANA_VERSION)'
+	@printf '%-12s%s\n' 'Go:'          '$(GO_VERSION)'
+	@printf '%-12s%s\n' 'Python:'      '$(PYTHON_VERSION)'
 
 doctor:
 	@$(SCRIPTS)/doctor.sh
@@ -171,13 +171,8 @@ load-labels:
 replay:
 	@$(INFRA_SCRIPTS)/replay.sh $(ARGS)
 
-# ---------------------------------------------------------------------------
-# Reserved targets
-#
-# Each belongs to a later milestone and fails loudly with exit status 2. A
-# placeholder that returned 0 would let `make deploy` or `make test` read as
-# success in a transcript, which is worse than having no target at all.
-# ---------------------------------------------------------------------------
+demo:
+	@$(INFRA_SCRIPTS)/demo.sh
 
 # ---------------------------------------------------------------------------
 # Machine learning (offline only — no Python ever ships)
@@ -199,6 +194,3 @@ build:
 
 test:
 	@$(SCRIPTS)/test.sh $(ARGS)
-
-demo:
-	@$(SCRIPTS)/not-implemented.sh demo

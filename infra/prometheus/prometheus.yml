@@ -1,0 +1,34 @@
+# Prometheus scrape config. The Nomad HTTP address is interpolated at
+# render time — NOMAD_API_PLACEHOLDER is replaced by the jobspec template.
+#
+# Discovery is Nomad-native. A service is scraped if, and only if, it
+# carries the `metrics` tag. That is how postgres and redis stay off this
+# list without a deny-list that would have to be kept in sync.
+
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: nomad-services
+    nomad_sd_configs:
+      - server: http://NOMAD_API_PLACEHOLDER
+        refresh_interval: 10s
+        namespace: default
+    relabel_configs:
+      - source_labels: [__meta_nomad_tags]
+        regex: ".*metrics.*"
+        action: keep
+      - source_labels: [__meta_nomad_service]
+        target_label: job
+      - source_labels: [__meta_nomad_namespace]
+        target_label: namespace
+
+  # Self-scrape. The process listens under --web.route-prefix=/prometheus,
+  # so the default /metrics path would 404. Kept as a static target so the
+  # Nomad-SD keep-if-metrics rule is not bent to special-case this job.
+  - job_name: prometheus
+    metrics_path: /prometheus/metrics
+    static_configs:
+      - targets: ["127.0.0.1:9090"]

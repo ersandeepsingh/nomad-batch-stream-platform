@@ -16,6 +16,8 @@ Makefile reads it with `include` and the shell scripts read it with `.`; neither
 | Traefik | `3.7.7` | Container image |
 | PostgreSQL | `17.11` | Container image |
 | Redis | `8.6.5` | Container image |
+| Prometheus | `3.14.0` | Container image |
+| Grafana | `13.2.0` | Container image |
 | Go | `1.26.7` | Build toolchain for both services and the producer |
 | Python | `3.13.15` | Offline training only |
 
@@ -40,9 +42,10 @@ unverified binary.
   patch-level difference in the locally installed Go or Python is expected and acceptable. A major
   version difference probably is not. `make doctor` prints the two side by side and labels which is
   which, rather than failing on a mismatch it has no business enforcing.
-- **Prometheus and Grafana are not pinned yet.** They are not referenced by anything in the repository
-  at this point, and an unused pin is a value nobody checks. They will be added when the observability
-  jobs are.
+- **Prometheus and Grafana storage is ephemeral.** Scrape config and the dashboard JSON are
+  provisioned from git on every start. Losing the TSDB and Grafana's SQLite on a restart is
+  acceptable for a local demo: the three questions the brief asks are about the live system, not
+  historical replay. A host volume for either would be a new ADR-004 decision.
 
 ### Nomad 2.0.4 specifically
 

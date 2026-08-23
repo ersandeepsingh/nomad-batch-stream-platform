@@ -65,6 +65,10 @@ job "traefik" {
       name     = "traefik"
       port     = "admin"
 
+      # `metrics` is the scrape opt-in. The admin port already serves
+      # /metrics via --metrics.prometheus.entrypoint=traefik.
+      tags = ["metrics"]
+
       # A real check: /ping is served by Traefik's own ping handler and only
       # answers once the server is actually accepting requests. This is not a
       # TCP probe and not an unconditional 200 from our own code.

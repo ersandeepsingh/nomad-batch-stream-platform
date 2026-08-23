@@ -21,6 +21,12 @@ variable "image_tag" {
   description = "Image tag produced by `make build`."
 }
 
+variable "service_version" {
+  type        = string
+  default     = "v2"
+  description = "Bumped to trigger a rolling deploy. No-op for scoring."
+}
+
 job "fraud-consumer" {
   type        = "service"
   datacenters = ["dc1"]
@@ -83,6 +89,7 @@ job "fraud-consumer" {
         "traefik.http.routers.fraud.entrypoints=web",
         "traefik.http.routers.fraud.middlewares=fraud-strip@nomad",
         "traefik.http.middlewares.fraud-strip.stripprefix.prefixes=/fraud",
+        "metrics",
       ]
 
       check {
@@ -136,7 +143,7 @@ job "fraud-consumer" {
 
         # Bumped to trigger the rolling-deploy demonstration. Changing this
         # is a no-op for scoring and a real spec change for Nomad.
-        SERVICE_VERSION = "v2"
+        SERVICE_VERSION = "${var.service_version}"
       }
 
       template {

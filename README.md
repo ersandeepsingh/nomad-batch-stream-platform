@@ -5,14 +5,11 @@ bulk-scoring API (`batch-scorer`) and a streaming classifier (`fraud-scorer`). T
 design. The system around them — placement, service discovery, durable state, failure handling,
 backpressure, rollouts and observability — is the point.
 
-> **Status: Parts 1, 2 and 3 of the assignment are complete.** `make up` brings up a real Nomad 2.0.4
-> cluster — one server and three client agents with distinct node classes, capacity slices and host
-> volumes. `make deploy` puts PostgreSQL, Redis, Traefik, the batch scorer and the fraud consumer on
-> it. `make replay` dispatches the producer.
+> **Status: Parts 1–3 and observability are complete.** `make up && make deploy && make demo` is
+> the documented sequence. The five-scene walkthrough is [`DEMO.md`](DEMO.md).
 >
-> Still not built: Prometheus and Grafana. The fraud consumer already exports the lag and throughput
-> metrics those would panel. Requirement tracking is in [`docs/acceptance.md`](docs/acceptance.md);
-> decisions live in [`ADRs.md`](ADRs.md).
+> Requirement tracking is in [`docs/acceptance.md`](docs/acceptance.md); decisions live in
+> [`ADRs.md`](ADRs.md).
 
 ---
 
@@ -20,8 +17,7 @@ backpressure, rollouts and observability — is the point.
 
 `make` is the only entry point. Run `make help` for this list at the terminal.
 
-Reserved targets exist but are **not implemented**: each one exits with status 2 and names the milestone
-it belongs to. None of them will pretend to have succeeded.
+Every listed target is implemented except where a row still says reserved.
 
 | Command | Status | Purpose |
 |---|---|---|
@@ -40,7 +36,7 @@ it belongs to. None of them will pretend to have succeeded.
 | `make vm-shell` | Implemented | Open a shell inside the cluster VM. |
 | `make down` | Implemented | Stop the cluster. Durable data survives. |
 | `make destroy` | Implemented | Delete the VM and all its state. Prompts unless `FORCE=1`. |
-| `make deploy` | Implemented | Deploy datastores, run migrations, then batch and fraud services. Idempotent. |
+| `make deploy` | Implemented | Deploy datastores, observability, migrations, then batch and fraud services. Idempotent. |
 | `make platform-status` | Implemented | Assert the data layer and both services work. Exits non-zero if they do not. |
 | `make data` | Implemented | Download the datasets into `data/`. Never committed; refuses to run if `data/` is not ignored. |
 | `make train` | Implemented | Train both models and export the committed JSON artifacts plus parity fixtures. |
@@ -49,7 +45,7 @@ it belongs to. None of them will pretend to have succeeded.
 | `make stage-replay` | Implemented | Copy `card_replay.csv` onto the cluster `replaydata` volume. |
 | `make load-labels` | Implemented | Load held-out `is_fraud` labels into `ground_truth`. |
 | `make replay` | Implemented | Dispatch the fraud producer and wait for the consumer to drain. |
-| `make demo` | **Reserved** | Run the documented end-to-end demonstration. |
+| `make demo` | Implemented | Run the five-scene walkthrough in [`DEMO.md`](DEMO.md). |
 
 `down`, `clean` and `destroy` are deliberately distinct: `down` stops workloads, `clean` removes
 generated build output, `destroy` discards the environment and its state.
@@ -133,23 +129,22 @@ Nomad build; that path is written but untested.
 
 ## Clean-checkout bring-up
 
-The cluster half of this sequence works today. The rest is still reserved and exits non-zero.
-
 ```bash
 git clone <repo-url>
 cd nomad-batch-stream-platform
 
-make doctor          # check the local toolchain
-make validate        # offline scaffold and pin checks
-make up              # bring up the Nomad cluster  (~2 min cold, ~3 s warm)
-make cluster-status  # assert the cluster shape
-make deploy          # PostgreSQL + Redis + schema migrations  (~50 s cold, ~10 s warm)
-make platform-status # assert the data layer works
-
-make data            # RESERVED — download the datasets into ./data
-make train           # RESERVED — fit both models into ./ml/artifacts
-make demo            # RESERVED — the end-to-end demonstration
+make doctor
+make validate
+make up && make cluster-status
+make data
+make build && make deploy && make platform-status
+make stage-replay && make load-labels
+make demo
 ```
+
+`make demo` is the five scenes in [`DEMO.md`](DEMO.md): cluster up, a 120k-row batch
+submitted and completed, a worker killed mid-job, the stream replaying with lag
+visible, and one rolling deploy. It exits non-zero if any assertion fails.
 
 **Expected end state after `make up`:**
 
@@ -341,6 +336,9 @@ Three verbs, deliberately distinct:
 - Rollback — TODO
 
 ---
+
+The walkthrough an evaluator can copy is [`DEMO.md`](DEMO.md). The sections
+below are the same scenes with the numbers from the first verified runs.
 
 ## Batch demo
 
@@ -569,19 +567,58 @@ still outstanding.
 
 ## Observability
 
-> TODO — the dashboard, and the raw PromQL for anyone who does not want to open Grafana.
+Grafana is at [http://127.0.0.1:8080/grafana](http://127.0.0.1:8080/grafana) (anonymous viewer).
+Prometheus is at [http://127.0.0.1:8080/prometheus](http://127.0.0.1:8080/prometheus). Both
+routes are Traefik PathPrefix tags, not a static file. The dashboard is provisioned from
+`infra/grafana/dashboards/platform.json` and answers exactly three questions:
 
-Three questions the dashboard must answer:
+1. **Is it healthy?** — `up` by scrape job, plus `model_info` so a process that is up but
+   holding no model is visible.
+2. **How far behind is the consumer?** — `fraud_consumer_lag_entries` (Redis's own undelivered
+   count) and `fraud_consumer_lag_seconds` (event-time; the shape during a replay is what
+   matters, the absolute value against 2019–2020 data is years).
+3. **What is the batch throughput?** — `rate(batch_rows_scored_total[1m])` and
+   `batch_queue_depth_rows`.
 
-1. **Is it healthy?** — TODO
-2. **How far behind is the consumer?** — TODO
-3. **What is the batch throughput?** — TODO
+Raw PromQL, for anyone who does not want to open Grafana:
+
+```bash
+# 1. healthy?
+curl -sG http://127.0.0.1:8080/prometheus/api/v1/query \
+  --data-urlencode 'query=up'
+
+# 2. consumer lag
+curl -sG http://127.0.0.1:8080/prometheus/api/v1/query \
+  --data-urlencode 'query=fraud_consumer_lag_entries'
+
+# 3. batch throughput
+curl -sG http://127.0.0.1:8080/prometheus/api/v1/query \
+  --data-urlencode 'query=rate(batch_rows_scored_total[1m])'
+```
 
 | Metric | Service | Meaning |
 |---|---|---|
-| TODO | | |
+| `up` | Prometheus | Scrape success. Generated by Prometheus, not by the apps. |
+| `model_info` | batch-api, batch-worker, fraud-consumer | Artifact content hash. A missing series means the model did not load. |
+| `batch_rows_scored_total` | batch-worker | Rows written. Rate of this is throughput. |
+| `batch_queue_depth_rows` | batch-api | Unscored rows still in PostgreSQL. |
+| `batch_chunks_processed_total` | batch-worker | Chunks claimed and finished. |
+| `batch_expired_leases` | batch-worker | Reclaims after a worker death. |
+| `fraud_consumer_lag_entries` | fraud-consumer | Undelivered stream entries (`XINFO GROUPS` lag). |
+| `fraud_consumer_lag_seconds` | fraud-consumer | `now − unix_time` of the last event. |
+| `fraud_transactions_processed_total` | fraud-consumer | Persisted transactions. |
+| `fraud_duplicates_suppressed_total` | fraud-consumer | `ON CONFLICT DO NOTHING` hits. |
+| `fraud_alerts_written_total` | fraud-consumer | Rows inserted into `fraud_alerts`. |
+| `fraud_entries_reclaimed_total` | fraud-consumer | `XAUTOCLAIM` recoveries. |
 
-**Health check philosophy:** TODO — why `/readyz` checks dependencies and `/healthz` does not.
+Targets are discovered by Prometheus `nomad_sd_configs` against the Nomad HTTP API. A service
+is scraped if and only if it carries the `metrics` tag. Postgres and Redis do not.
+
+**Health check philosophy:** `/healthz` is liveness — the process is running. `/readyz` probes
+real dependencies (Postgres, Redis, a model `Score` call). Nomad's service check and Traefik
+routing both key off `/readyz`, so an allocation that cannot reach its store is taken out of
+rotation instead of accepting work it cannot persist. An unconditional `/health` that returns
+200 is worse than none, because it would keep a broken allocation in the pool.
 
 ---
 

@@ -92,6 +92,8 @@ printf '  %-12s %-10s %s\n' 'Python' "${PYTHON_VERSION}" 'offline training only'
 printf '  %-12s %-10s %s\n' 'Traefik' "${TRAEFIK_VERSION}" 'container image, not a host tool'
 printf '  %-12s %-10s %s\n' 'PostgreSQL' "${POSTGRES_VERSION}" 'container image, not a host tool'
 printf '  %-12s %-10s %s\n' 'Redis' "${REDIS_VERSION}" 'container image, not a host tool'
+printf '  %-12s %-10s %s\n' 'Prometheus' "${PROMETHEUS_VERSION}" 'container image, not a host tool'
+printf '  %-12s %-10s %s\n' 'Grafana' "${GRAFANA_VERSION}" 'container image, not a host tool'
 
 heading 'Locally detected tools'
 printf '  %-8s %-9s %s\n' 'STATUS' 'TOOL' 'DETECTED LOCALLY'

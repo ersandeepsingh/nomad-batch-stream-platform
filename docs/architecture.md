@@ -1,9 +1,9 @@
 # Architecture
 
-> **Parts 1–3 built.** Real and running, verified by `make cluster-status`, `make platform-status`
-> and `make replay`: the Lima VM, the Nomad server, all three client agents, host volumes,
-> **PostgreSQL**, **Redis**, **Traefik**, schema migrations, **batch-scorer**, **fraud-consumer**
-> and **fraud-producer**. Still proposed: Prometheus and Grafana.
+> **Parts 1–3 and observability built.** Real and running, verified by `make cluster-status`,
+> `make platform-status` and `make replay`: the Lima VM, the Nomad server, all three client agents,
+> host volumes, **PostgreSQL**, **Redis**, **Traefik**, schema migrations, **batch-scorer**,
+> **fraud-consumer**, **fraud-producer**, **Prometheus** and **Grafana**.
 >
 > The diagram is corrected against reality as each layer lands. A diagram that no longer matches the
 > running system is worse than no diagram.
@@ -57,6 +57,7 @@ graph TB
     traefik -->|"routes from<br/>service tags"| api
     traefik -->|"routes from<br/>service tags"| fc2
     traefik --> graf
+    traefik --> prom
 
     nomad -.->|"service catalog"| traefik
     nomad -.->|"target discovery"| prom
@@ -99,8 +100,7 @@ graph TB
 ```
 
 **Built:** the Lima VM, the Nomad server, all three client agents, host volumes, PostgreSQL, Redis,
-Traefik, the migration job, batch-scorer, fraud-consumer and fraud-producer.
-**Still proposed:** Prometheus and Grafana.
+Traefik, the migration job, batch-scorer, fraud-consumer, fraud-producer, Prometheus and Grafana.
 
 **Reading the arrows:** solid arrows are data or request paths; dotted arrows are control-plane paths
 (service discovery, target discovery, secret rendering). Dashed-outline boxes are static host volumes on
@@ -318,7 +318,7 @@ unboundedly.
 | **Service discovery** | Nomad-native. Traefik reads the Nomad provider; Prometheus uses Nomad SD. No Consul. |
 | **Secrets** | The Postgres password lives in a Nomad variable, rendered into the task by a `template` block. It never appears in a jobspec in git. |
 | **Migrations** | A `prestart` task in the API group, ordered before the API task. Deployment runs them; no human does. |
-| **State** | Everything durable is in Postgres or Redis, both on `client-1` host volumes. Service allocations hold no state worth keeping. |
+| **State** | Everything durable is in Postgres or Redis, both on `client-1` host volumes. Prometheus and Grafana are ephemeral; their config is provisioned from git. Service allocations hold no state worth keeping. |
 | **Model artifacts** | JSON, committed to git, baked into images at build time. Version surfaced as a `model_info` metric. |
 | **Health** | `/healthz` is liveness; `/readyz` checks real dependencies. Nomad checks and Traefik routing both key off `/readyz`. |
 
@@ -338,7 +338,5 @@ unboundedly.
 
 ## Known open questions
 
-Tracked as gaps `G1`–`G7` in [`docs/acceptance.md`](acceptance.md). The ones that could still change this
-diagram:
-
-- Whether Prometheus and Grafana need host volumes or are acceptably ephemeral (`G6`).
+Tracked as gaps in [`docs/acceptance.md`](acceptance.md). `G6` is closed: Prometheus and Grafana
+are ephemeral. Nothing remaining on that list changes this diagram.

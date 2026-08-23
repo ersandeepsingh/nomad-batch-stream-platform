@@ -53,6 +53,7 @@ require_executable() {
 require_file README.md
 require_file ADRs.md
 require_file AGENTS.md
+require_file DEMO.md
 require_file docs/acceptance.md
 require_file docs/architecture.md
 require_file docs/assumptions.md
@@ -183,10 +184,15 @@ require_file infra/jobs/postgres.nomad.hcl
 require_file infra/jobs/redis.nomad.hcl
 require_file infra/jobs/db-migrate.nomad.hcl
 require_file infra/jobs/traefik.nomad.hcl
+require_file infra/jobs/prometheus.nomad.hcl
+require_file infra/jobs/grafana.nomad.hcl
 require_file infra/jobs/batch-api.nomad.hcl
 require_file infra/jobs/batch-worker.nomad.hcl
 require_file infra/jobs/fraud-consumer.nomad.hcl
 require_file infra/jobs/fraud-producer.nomad.hcl
+require_file infra/prometheus/prometheus.yml
+require_file infra/grafana/dashboards/platform.json
+require_file infra/grafana/provisioning/dashboards/dashboards.yml
 require_file services/batch-scorer/Dockerfile
 require_file services/fraud-scorer/Dockerfile
 require_file services/fraud-scorer/cmd/producer/main.go
@@ -198,6 +204,7 @@ require_executable infra/scripts/replay.sh
 require_file infra/scripts/run-migrations.sh
 require_executable infra/scripts/deploy.sh
 require_executable infra/scripts/platform-status.sh
+require_executable infra/scripts/demo.sh
 
 # Every migration must be wired into the migration job. HCL2's file() reads
 # each .sql explicitly, so adding a migration without adding its template block
@@ -242,6 +249,46 @@ if [ -d infra/jobs ]; then
     fail 'Traefik v2 tag syntax (traefik.frontend.* / traefik.backend.*) found in infra/jobs; v3 ignores these silently'
   fi
 fi
+
+# Observability: image tags must match the pins, the dashboard must ask
+# the three questions the brief names, and scrape opt-in must actually
+# be present. Any of these drifting is the "deploys fine and does nothing"
+# failure mode — Prometheus would start, scrape nothing useful, and the
+# health check would still pass.
+if [ -f versions.env ]; then
+  pinned_prom=$(sed -n 's/^PROMETHEUS_VERSION=\(.*\)$/\1/p' versions.env | head -n 1)
+  pinned_graf=$(sed -n 's/^GRAFANA_VERSION=\(.*\)$/\1/p' versions.env | head -n 1)
+  if [ -n "$pinned_prom" ] && ! grep -q "prom/prometheus:v${pinned_prom}" infra/jobs/prometheus.nomad.hcl; then
+    fail "prometheus jobspec image does not match PROMETHEUS_VERSION=${pinned_prom}"
+  fi
+  if [ -n "$pinned_graf" ] && ! grep -q "grafana/grafana:${pinned_graf}" infra/jobs/grafana.nomad.hcl; then
+    fail "grafana jobspec image does not match GRAFANA_VERSION=${pinned_graf}"
+  fi
+fi
+
+if [ -f infra/prometheus/prometheus.yml ]; then
+  if ! grep -q 'nomad_sd_configs' infra/prometheus/prometheus.yml; then
+    fail 'infra/prometheus/prometheus.yml has no nomad_sd_configs; targets would never be discovered'
+  fi
+  if ! grep -q 'metrics' infra/prometheus/prometheus.yml; then
+    fail 'infra/prometheus/prometheus.yml does not filter on the metrics tag'
+  fi
+fi
+
+if [ -f infra/grafana/dashboards/platform.json ]; then
+  for title in 'Is it healthy?' 'How far behind is the consumer?' 'What is the batch throughput?'; do
+    if ! grep -q "$title" infra/grafana/dashboards/platform.json; then
+      fail "grafana dashboard is missing the required row title: ${title}"
+    fi
+  done
+fi
+
+for jobspec in infra/jobs/batch-api.nomad.hcl infra/jobs/batch-worker.nomad.hcl \
+               infra/jobs/fraud-consumer.nomad.hcl infra/jobs/traefik.nomad.hcl; do
+  if [ -f "$jobspec" ] && ! grep -q '"metrics"' "$jobspec"; then
+    fail "${jobspec} has no metrics tag; Prometheus Nomad SD would skip it"
+  fi
+done
 
 # The Nomad archive checksum must exist for the version actually pinned.
 # Bumping NOMAD_VERSION without adding checksums would otherwise only surface

@@ -44,7 +44,7 @@ printf '  %-12s %-10s %-10s %s\n' 'JOB' 'STATUS' 'NODE' 'NODE CLASS'
 
 nodes_json=$(nomad_api /v1/nodes 2>/dev/null || printf '[]')
 
-for job in postgres redis traefik; do
+for job in postgres redis traefik prometheus grafana; do
   allocs=$(nomad_api "/v1/job/${job}/allocations" 2>/dev/null || printf '[]')
   row=$(printf '%s' "$allocs" | jq -r '[.[] | select(.ClientStatus == "running")][0] // empty | "\(.ClientStatus)\t\(.NodeName)"' 2>/dev/null || true)
 
@@ -60,9 +60,10 @@ for job in postgres redis traefik; do
 
   printf '  %-12s %-10s %-10s %s\n' "$job" "$status" "$node" "$class"
 
-  # The whole point of the host volume is that these cannot land anywhere else.
+  # Datastores are pinned by host volume; Traefik / Prometheus / Grafana
+  # by node.class. Either way they belong only on the data node.
   if [ "$class" != "data" ]; then
-    fail "${job} is on a '${class}' node; it must be pinned to the data node by its host volume"
+    fail "${job} is on a '${class}' node; it must be pinned to the data node"
   fi
 done
 
@@ -75,7 +76,7 @@ heading 'Nomad native service discovery'
 services=$(nomad_api /v1/services 2>/dev/null || printf '[]')
 registered=$(printf '%s' "$services" | jq -r '[.[].Services // []] | flatten | .[].ServiceName' 2>/dev/null | sort -u || true)
 
-for svc in postgres redis traefik; do
+for svc in postgres redis traefik prometheus grafana; do
   if printf '%s\n' "$registered" | grep -qx "$svc"; then
     addr=$(nomad_api "/v1/service/${svc}" 2>/dev/null | jq -r '.[0] | "\(.Address):\(.Port)"' 2>/dev/null || printf '?')
     ok "${svc} registered at ${addr}"
@@ -360,6 +361,100 @@ else
   else
     fail 'fraud-producer is not registered; `make replay` cannot dispatch'
   fi
+fi
+
+# --- observability ----------------------------------------------------------
+#
+# The silent-success failure mode: Prometheus starts, the health check
+# passes, and it scrapes nothing useful. These assertions are what would
+# have caught a wrong Nomad SD filter or a Traefik tag that v3 ignored.
+
+heading 'Observability'
+
+PROM_URL="http://127.0.0.1:8080/prometheus"
+GRAF_URL="http://127.0.0.1:8080/grafana"
+
+if [ -n "$overview" ]; then
+  if curl -fsS -m 5 "${TRAEFIK_API}/api/http/routers" 2>/dev/null \
+       | jq -e '.[] | select(.name | startswith("prometheus@"))' >/dev/null 2>&1; then
+    ok 'prometheus route discovered by Traefik from service tags'
+  else
+    fail 'no prometheus route in Traefik; the service tags are not being discovered'
+  fi
+  if curl -fsS -m 5 "${TRAEFIK_API}/api/http/routers" 2>/dev/null \
+       | jq -e '.[] | select(.name | startswith("grafana@"))' >/dev/null 2>&1; then
+    ok 'grafana route discovered by Traefik from service tags'
+  else
+    fail 'no grafana route in Traefik; the service tags are not being discovered'
+  fi
+fi
+
+targets=$(curl -fsS -m 10 "${PROM_URL}/api/v1/targets" 2>/dev/null || printf '')
+if [ -z "$targets" ]; then
+  fail "Prometheus API is not reachable at ${PROM_URL}/api/v1/targets"
+else
+  down=$(printf '%s' "$targets" | jq -r '[.data.activeTargets[] | select(.health != "up")] | length' 2>/dev/null || printf '1')
+  up=$(printf '%s' "$targets" | jq -r '[.data.activeTargets[] | select(.health == "up")] | length' 2>/dev/null || printf '0')
+  jobs=$(printf '%s' "$targets" | jq -r '[.data.activeTargets[].labels.job] | unique | sort | join(",")' 2>/dev/null || printf '')
+  info "  scrape targets up=${up} down=${down} jobs=${jobs}"
+
+  if [ "${down:-1}" -ne 0 ]; then
+    fail "${down} Prometheus target(s) are not up"
+  else
+    ok "all ${up} Prometheus target(s) are up"
+  fi
+
+  # App jobs are optional here: `make deploy` without a built image
+  # skips them on purpose. Traefik and Prometheus must still appear,
+  # or Nomad SD is doing nothing.
+  want_jobs="traefik prometheus"
+  if [ "${api_running:-0}" -gt 0 ]; then
+    want_jobs="${want_jobs} batch-api batch-worker"
+  fi
+  if [ "${fraud_running:-0}" -gt 0 ]; then
+    want_jobs="${want_jobs} fraud-consumer"
+  fi
+
+  for want in $want_jobs; do
+    if printf '%s' "$jobs" | grep -Eq "(^|,)${want}(,|$)"; then
+      ok "Prometheus discovered ${want}"
+    else
+      fail "Prometheus has no ${want} target; Nomad SD is not picking up the metrics tag"
+    fi
+  done
+fi
+
+if [ "${fraud_running:-0}" -gt 0 ]; then
+  lag=$(curl -fsS -m 10 -G "${PROM_URL}/api/v1/query" \
+    --data-urlencode 'query=fraud_consumer_lag_entries' 2>/dev/null || printf '')
+  if printf '%s' "$lag" | jq -e '.status == "success" and (.data.result | length) > 0' >/dev/null 2>&1; then
+    lag_val=$(printf '%s' "$lag" | jq -r '.data.result[0].value[1]' 2>/dev/null || printf '?')
+    ok "fraud_consumer_lag_entries is queryable (${lag_val})"
+  else
+    fail 'PromQL fraud_consumer_lag_entries returned no result'
+  fi
+fi
+
+thru=$(curl -fsS -m 10 -G "${PROM_URL}/api/v1/query" \
+  --data-urlencode 'query=rate(batch_rows_scored_total[1m])' 2>/dev/null || printf '')
+if printf '%s' "$thru" | jq -e '.status == "success"' >/dev/null 2>&1; then
+  ok 'PromQL rate(batch_rows_scored_total[1m]) is queryable'
+else
+  fail 'PromQL rate(batch_rows_scored_total[1m]) failed'
+fi
+
+graf_health=$(curl -fsS -m 10 "${GRAF_URL}/api/health" 2>/dev/null || printf '')
+if printf '%s' "$graf_health" | grep -q '"database"[[:space:]]*:[[:space:]]*"ok"'; then
+  ok 'Grafana /api/health reports database=ok through Traefik'
+else
+  fail "Grafana /api/health through Traefik did not report database=ok (${graf_health:-unreachable})"
+fi
+
+dash=$(curl -fsS -m 10 "${GRAF_URL}/api/dashboards/uid/platform" 2>/dev/null || printf '')
+if printf '%s' "$dash" | jq -e '.dashboard.uid == "platform"' >/dev/null 2>&1; then
+  ok 'Grafana has provisioned the platform dashboard'
+else
+  fail 'Grafana dashboard uid=platform is not provisioned'
 fi
 
 # --- result -----------------------------------------------------------------

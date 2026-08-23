@@ -20,7 +20,7 @@ VERSIONS_FILE="${REPO_ROOT}/versions.env"
 # The version keys this milestone expects, in display order. Both
 # validate-pins.sh and doctor.sh read this list so the two can never disagree
 # about which pins exist.
-EXPECTED_VERSION_KEYS="NOMAD_VERSION TRAEFIK_VERSION POSTGRES_VERSION REDIS_VERSION GO_VERSION PYTHON_VERSION"
+EXPECTED_VERSION_KEYS="NOMAD_VERSION TRAEFIK_VERSION POSTGRES_VERSION REDIS_VERSION PROMETHEUS_VERSION GRAFANA_VERSION GO_VERSION PYTHON_VERSION"
 
 info() { printf '%s\n' "$*"; }
 ok() { printf 'ok    %s\n' "$*"; }
