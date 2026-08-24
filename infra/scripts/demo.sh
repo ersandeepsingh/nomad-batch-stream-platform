@@ -83,18 +83,32 @@ scale_job() {
   " >/dev/null
 }
 
+# Set by dispatch_producer. Not printed: callers that captured stdout
+# once treated the Nomad banner as the job id and then polled nothing.
+DISPATCHED_JOB=""
+
 dispatch_producer() {
   local rate="$1"
   local limit="$2"
-  local out dispatched
+  local out
   out=$(in_guest bash -c "
     export NOMAD_ADDR=http://127.0.0.1:4646
     nomad job dispatch -detach -meta rate='${rate}' -meta limit='${limit}' fraud-producer
   ")
   info "$out"
-  dispatched=$(printf '%s' "$out" | awk -F= '/Dispatched Job ID/{gsub(/[ \t]/,"",$2); print $2}')
-  [ -n "$dispatched" ] || die 'could not parse dispatched job id'
-  printf '%s' "$dispatched"
+  DISPATCHED_JOB=$(printf '%s' "$out" | awk -F= '/Dispatched Job ID/{gsub(/[ \t]/,"",$2); print $2}')
+  [ -n "$DISPATCHED_JOB" ] || die 'could not parse dispatched job id'
+  ok "dispatched job: ${DISPATCHED_JOB}"
+}
+
+job_api() {
+  # Dispatched ids are parent/dispatch-…; the slash has to be encoded or
+  # the API treats it as an extra path segment and returns nothing.
+  local id="$1"
+  local rest="$2"
+  local encoded
+  encoded=$(printf '%s' "$id" | sed 's|/|%2F|g')
+  nomad_api "/v1/job/${encoded}${rest}"
 }
 
 wait_producer() {
@@ -102,10 +116,10 @@ wait_producer() {
   local deadline status alloc_status
   deadline=$(( $(date +%s) + 600 ))
   while :; do
-    status=$(nomad_api "/v1/job/${dispatched}" 2>/dev/null | jq -r '.Status // "unknown"' 2>/dev/null || printf 'unknown')
+    status=$(job_api "$dispatched" '' 2>/dev/null | jq -r '.Status // "unknown"' 2>/dev/null || printf 'unknown')
     case "$status" in
       dead)
-        alloc_status=$(nomad_api "/v1/job/${dispatched}/allocations" 2>/dev/null \
+        alloc_status=$(job_api "$dispatched" '/allocations' 2>/dev/null \
           | jq -r 'sort_by(.CreateTime) | last | .ClientStatus // "unknown"' 2>/dev/null || printf 'unknown')
         [ "$alloc_status" = "complete" ] || die "producer ended as ${alloc_status}"
         ok "producer ${dispatched} completed"
@@ -322,6 +336,14 @@ scene_lag() {
     ok "ground_truth already loaded (${truth} rows)"
   fi
 
+  # Scaling to 0 leaves no running container. If the local image has
+  # been evicted, scale-up then tries a registry pull and fails. Check
+  # first so that failure is loud and named.
+  tag=$(image_tag)
+  if ! in_guest sudo docker image inspect "fraud-scorer:${tag}" >/dev/null 2>&1; then
+    die "image fraud-scorer:${tag} is not in the guest. Run: make build"
+  fi
+
   info 'scaling fraud-consumer to 0 so the backlog cannot hide'
   scale_job fraud-consumer 0
   wait_alloc_count fraud-consumer 0 90 || die 'fraud-consumer did not scale to 0'
@@ -329,9 +351,9 @@ scene_lag() {
   reset_stream
   ok 'stream and processed tables emptied'
 
-  local dispatched xlen processed
-  dispatched=$(dispatch_producer max "$LAG_LIMIT")
-  wait_producer "$dispatched"
+  local xlen processed
+  dispatch_producer max "$LAG_LIMIT"
+  wait_producer "$DISPATCHED_JOB"
 
   xlen=$(redis_cmd XLEN transactions | tr -d '[:space:]')
   processed=$(pg_query 'SELECT count(*) FROM processed_transactions;')
@@ -373,13 +395,13 @@ scene_lag() {
 scene_rollout() {
   heading '5. Rolling deploy of the stateful consumer'
 
-  local tag version dispatched dep_id dep_status deadline
+  local tag version dep_id dep_status deadline
   tag=$(image_tag)
   version="demo-$(date +%s)"
 
   reset_stream
-  dispatched=$(dispatch_producer max "$ROLLOUT_LIMIT")
-  info "replay ${dispatched} in flight; submitting service_version=${version}"
+  dispatch_producer max "$ROLLOUT_LIMIT"
+  info "replay ${DISPATCHED_JOB} in flight; submitting service_version=${version}"
 
   in_guest mkdir -p /tmp/nomad-deploy/infra/jobs
   limactl copy "${REPO_ROOT}/infra/jobs/fraud-consumer.nomad.hcl" \
@@ -391,7 +413,7 @@ scene_rollout() {
     nomad job run -detach -var=image_tag='${tag}' -var=service_version='${version}' fraud-consumer.nomad.hcl
   "
 
-  wait_producer "$dispatched"
+  wait_producer "$DISPATCHED_JOB"
 
   deadline=$(( $(date +%s) + 180 ))
   while :; do

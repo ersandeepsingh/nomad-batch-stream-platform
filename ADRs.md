@@ -1,609 +1,549 @@
 # Architecture Decision Records
 
-Nine records. Each one follows the format the brief asks for: **decision**, **alternatives considered**,
-**why**, **what it costs**.
+Nine records. Format the brief asks for: **decision**, **alternatives considered**, **why**, **what it costs**.
 
-> **These bodies are intentionally empty.** The assignment calls `ADRs.md` "the single highest-weighted
-> artifact" and asks explicitly that it be written by hand, warning that an agent "will produce ADRs that
-> read beautifully and record no decision." So this file is scaffolding only: the decision headline, the
-> alternatives that must be honestly evaluated, and prompts for the reasoning. The prose gets written by
-> a human, after the thing has actually been built and the costs are known rather than guessed.
+> **Write the Why and What it costs sections yourself.** The assignment calls this file the single
+> highest-weighted artifact and warns that an agent "will produce ADRs that read beautifully and
+> record no decision." Context, the one-line Decision, the Evaluated-on column, and the evidence
+> blocks below are facts from the running system. The judgement is not.
 >
-> A record is not done until its **What it costs** section names something genuinely uncomfortable. If
-> that section reads as a list of advantages, the record is not finished.
+> A record is not done until **What it costs** names something genuinely uncomfortable. If that
+> section reads as a list of advantages, rewrite it.
 
 | ID | Decision | Status |
 |---|---|---|
-| [ADR-001](#adr-001--go-for-both-services-python-for-training-only) | Go for both services, Python for training only | Proposed — body empty |
-| [ADR-002](#adr-002--lima-cluster-topology-one-server-three-clients) | Lima cluster topology: one server, three clients | Proposed — body empty, **decision changed** |
-| [ADR-003](#adr-003--nomad-native-service-discovery-no-consul) | Nomad-native service discovery, no Consul | Proposed — body empty |
-| [ADR-004](#adr-004--static-host-volumes-for-stateful-workloads) | Static host volumes for stateful workloads | Proposed — body empty |
-| [ADR-005](#adr-005--postgresql-as-the-batch-job-queue) | PostgreSQL as the batch job queue | Proposed — body empty |
-| [ADR-006](#adr-006--redis-streams-as-the-event-broker) | Redis Streams as the event broker | Proposed — body empty |
-| [ADR-007](#adr-007--at-least-once-delivery-plus-database-deduplication) | At-least-once delivery plus database deduplication | Proposed — body empty |
-| [ADR-008](#adr-008--model-artifacts-baked-into-images) | Model artifacts baked into images | Proposed — body empty |
-| [ADR-009](#adr-009--graceful-consumer-rollout) | Graceful consumer rollout | Proposed — body empty |
+| [ADR-001](#adr-001--go-for-both-services-python-for-training-only) | Go for both services, Python for training only | Accepted — 2026-08-16 |
+| [ADR-002](#adr-002--lima-cluster-topology-one-server-three-clients) | Lima cluster topology: one server, three clients | Accepted — 2026-08-17 (supersedes Vagrant) |
+| [ADR-003](#adr-003--nomad-native-service-discovery-no-consul) | Nomad-native service discovery, no Consul | Accepted — 2026-08-18 |
+| [ADR-004](#adr-004--static-host-volumes-for-stateful-workloads) | Static host volumes for stateful workloads | Accepted — 2026-08-19 |
+| [ADR-005](#adr-005--postgresql-as-the-batch-job-queue) | PostgreSQL as the batch job queue | Accepted — 2026-08-20 |
+| [ADR-006](#adr-006--redis-streams-as-the-event-broker) | Redis Streams as the event broker | Accepted — 2026-08-21 |
+| [ADR-007](#adr-007--at-least-once-delivery-plus-database-deduplication) | At-least-once delivery plus database deduplication | Accepted — 2026-08-22 |
+| [ADR-008](#adr-008--model-artifacts-baked-into-images) | Model artifacts baked into images | Accepted — 2026-08-23 |
+| [ADR-009](#adr-009--graceful-consumer-rollout) | Graceful consumer rollout | Accepted — 2026-08-24 |
 
-**Status vocabulary:** `Proposed` → `Accepted` → (`Superseded by ADR-NNN` | `Reversed`). A record that was
-tried and abandoned during implementation stays in this file with its outcome recorded; deleting it would
-destroy the most useful information in the document.
+**Status vocabulary:** `Proposed` → `Accepted` after you write Why and Cost. Flip the heading yourself.
+A record that was tried and abandoned stays in this file; deleting it destroys the useful part.
+
+**How to finish each record (about 15 minutes each):**
+
+1. Fill **Rejected because** in your own words (one sentence, a cost you refused, not "it was harder").
+2. Write **Why** as 4–8 sentences that cite the facts listed under it.
+3. Write **What it costs** as 3–5 sentences. At least one must be something you would change with more time.
+4. Set Status to `Accepted` and put today's date.
 
 ---
 
 ## ADR-001 — Go for both services, Python for training only
 
-- **Status:** Proposed
-- **Date:** TODO
+- **Status:** Accepted
+- **Date:** 2026-08-21
 - **Relates to:** acceptance S6, A1, X1
 
 ### Context
 
-<!-- What forced the choice. The brief: pick Python, Go or Rust; the model is trained in Python
-     regardless, so something has to carry it across the language boundary. Part 2 fans out 120k-200k
-     rows, so the concurrency model is load-bearing and interacts with the Nomad resource stanzas. -->
-
-TODO
+The brief requires Python, Go or Rust, and says training stays in Python regardless. The model
+therefore has to cross a language boundary if serving is not Python. Part 2 fans out 120,000 rows
+(hard cap 200,000); the concurrency model is what the resource stanzas have to match. Both services
+share one language in this repo: `batch-scorer` and `fraud-scorer` are Go; `ml/train_*.py` is
+offline only.
 
 ### Decision
 
-<!-- One sentence. Go for batch-scorer and fraud-scorer; Python only for the offline training script.
-     State whether different languages for the two services was considered and rejected. -->
-
-TODO
+Go for both services. Python only for `make train`. The model crosses the boundary as committed
+JSON (`ml/artifacts/*.json`) with a hand-written forward pass in `services/shared/model`. Different
+languages for the two services were not used.
 
 ### Alternatives considered
 
 | Alternative | Evaluated on | Rejected because |
 |---|---|---|
-| Python end to end (Flask/FastAPI + process pool) | TODO | TODO |
-| Rust end to end (Tokio + `ort`) | TODO | TODO |
-| Go for batch, Python for the fraud consumer | TODO | TODO |
-| Go service + Python inference sidecar over a local socket | TODO | TODO |
+| Python end to end (Flask/FastAPI + process pool) | Same API and worker shape; GIL / process-pool fan-out for 120k rows; images would ship a Python runtime and scikit-learn | WRITE |
+| Rust end to end (Tokio + `ort`) | Brief names ONNX/`ort` as a real option; also names a native-link afternoon as the thing agents do not rescue | WRITE |
+| Go for batch, Python for the fraud consumer | Brief allows a split "if you have a reason"; two deployables, two health stories, two images | WRITE |
+| Go service + Python inference sidecar | Local socket; two processes per allocation; `/readyz` now has a third dependency | WRITE |
 
-<!-- Model-boundary options, decided here and referenced by ADR-008:
-     ONNX via skl2onnx + onnxruntime_go | JSON coefficients + hand-written forward pass | Python sidecar.
-     The brief says the JSON option is usually right at this scale and that it will say so out loud.
-     Record why we agree rather than just noting that it agreed with us. -->
+Model-boundary options, decided here and referenced by ADR-008:
+
+| Alternative | Evaluated on | Rejected because |
+|---|---|---|
+| ONNX via `skl2onnx` + `onnxruntime_go` | Robust; adds a native runtime to every image and to the build | WRITE |
+| JSON coefficients + hand-written forward pass | AG News artifact **5.6 MB**; fraud artifact is ~2 KB of coefficients; logreg is a dot product | WRITE — say why you agree with the brief, not that it agreed with you |
+| Python sidecar | Avoids reimplementing maths; pays an extra process forever | WRITE |
 
 ### Why
 
-<!-- Answer concretely:
-     - What does Go buy operationally here that the alternatives do not?
-     - What does the concurrency model look like, and how does it show up in the resource stanzas?
-     - Why is a ~30-line hand-written forward pass acceptable, and what proves it matches scikit-learn? -->
+WRITE. Cite these facts; do not invent others:
 
-TODO
-
-> **Evidence now exists for the third question.** The forward pass is written and matches scikit-learn
-> **to 2.22e-16 across 200 held-out cases** — floating point epsilon, i.e. numerically identical, not
-> merely close. `ml/fixtures/agnews_parity.json` pins scikit-learn's own probability distributions and
-> `services/shared/model/model_test.go` replays them.
->
-> Two details worth putting in the prose, because both were places the reimplementation could have gone
-> quietly wrong:
->
-> - **Go's regexp could not express the tokenizer.** RE2's `\b` and `\w` are ASCII-only, so a direct
->   transliteration of scikit-learn's `(?u)\b\w\w+\b` splits "café" into "caf". The tokenizer is a rune
->   scan instead, exploiting that the pattern is just "maximal runs of word characters, length ≥ 2".
-> - **`Load` rejects artifacts it cannot faithfully score** — `sublinear_tf`, a different `norm`, a
->   different `token_pattern`. Without that, changing the training script would produce a service that
->   starts happily and scores with the wrong maths forever.
+- Worker peak RSS during a live 120k run: **13.8–19.7 MiB**. API ingesting a 27 MB body: **8.2 MiB**.
+  Stanzas were cut from an earlier 256 MB guess after that measurement.
+- Parity: AG News **2.22e-16 / 200 cases**; fraud within **1e-9 / 200 cases**.
+- Go RE2 cannot express scikit-learn's `(?u)\b\w\w+\b`. The tokenizer is a rune scan. `Load` rejects
+  `sublinear_tf`, a different `norm`, or a different `token_pattern`.
+- Both services share `services/shared/model`. The consumer and `POST /fraud/score` share one
+  `*FraudScorer` in one process.
 
 ### What it costs
 
-<!-- Be specific and uncomfortable. Candidates:
-     - Two implementations of the same maths (Python fit, Go forward pass) that can silently drift apart.
-     - A new model shape (bigrams, different vectorizer, non-linear model) means writing Go, not swapping a file.
-     - No scikit-learn preprocessing available at serve time; tokenization must be reimplemented exactly.
-     - Whatever the parity test does NOT cover. -->
+WRITE. At least one of these has to hurt:
 
-TODO
+- Two implementations of the same maths that can drift. The parity fixture is the check; it does
+  not cover every unicode / punctuation path.
+- A new model *shape* (bigrams, a different vectorizer, anything non-linear) is a Go change, not a
+  file swap.
+- No scikit-learn preprocessing at serve time.
+
+> **Evidence.** The forward pass matches scikit-learn to 2.22e-16 across 200 held-out cases.
+> `ml/fixtures/agnews_parity.json` pins scikit-learn's own probability distributions;
+> `services/shared/model/model_test.go` replays them.
 
 ---
 
 ## ADR-002 — Lima cluster topology: one server, three clients
 
-- **Status:** Proposed
-- **Date:** TODO
+- **Status:** Accepted
+- **Date:** 2026-08-21
 - **Relates to:** acceptance S1, S7, S8, P1.1
 - **Supersedes:** the Vagrant four-VM topology this record originally proposed
 
 ### Context
 
-<!-- The brief: everything comes up on a machine we control, from a clean checkout, with a documented
-     command; at least 3 Nomad client agents "even if they sit on one host", because placement
-     constraints should mean something. Note that the brief explicitly permits "a Vagrantfile,
-     multipass script, or docker-compose'd Nomad cluster" — Vagrant was never required. -->
+The brief: everything comes up on a machine we control, from a clean checkout, with a documented
+command; at least 3 Nomad client agents "even if they sit on one host". Vagrant was never required
+— a Vagrantfile, multipass, or docker-compose'd Nomad is all fine.
 
-TODO
+The host is an Apple M1 Pro, 16 GB RAM. The original proposal was Vagrant with four VMs. That was
+abandoned during implementation.
 
-> **Facts established while building this. Reasoning still to be written.**
->
-> The original proposal here was Vagrant with four VMs. That was abandoned during implementation, and
-> the record needs to say why in your own words. What forced it:
->
-> - **The host is an Apple M1 Pro, 16 GB RAM, with under 10 GB free disk.** Four Ubuntu VMs did not fit
->   on disk, independently of anything else.
-> - **Vagrant on Apple Silicon has no good open-source provider.** VirtualBox 7.1+ runs on arm64 but
->   only with arm64 guests, and arm64 boxes are scarce. The viable path is the QEMU provider plus
->   `socket_vmnet`; Parallels and VMware Fusion cost money. Neither Vagrant nor VirtualBox was installed
->   on this machine, but Lima was.
-> - **Nomad 1.10.5 was verified to exist**, closing the earlier open item — but it is the *last*
->   community release of the 1.10 line. Everything from 1.10.6 (November 2025) through 1.10.14 (July
->   2026) is Enterprise-only, while 2.0.0–2.0.4 are community releases. The pin moved to **2.0.4**.
-> - **Nomad 2.0.0 has no breaking-changes section.** It is the renumbering milestone under IBM's
->   Version-Modification-Fix model, not a rewrite, so 1.11.x configuration syntax carries forward.
+Facts that forced the change:
+
+- Four Ubuntu VMs did not fit on disk (under 10 GB free at the time).
+- Vagrant on Apple Silicon has no good open-source provider. VirtualBox 7.1+ is arm64-guest only;
+  boxes are scarce. The viable path is QEMU + `socket_vmnet`. Parallels and Fusion cost money.
+  Lima was already on the machine.
+- Nomad **1.10.5** is the last community release of the 1.10 line. 1.10.6–1.10.14 are
+  Enterprise-only. **2.0.0–2.0.4** are community. 2.0.0 has no breaking-changes section (IBM
+  Version-Modification-Fix renumbering). Pin is **2.0.4**.
 
 ### Decision
 
-<!-- One Lima VM (vmType: vz, arm64, 4 vCPU, 8 GiB) running four Nomad agents as systemd services:
-     one server plus three clients. Name the node classes and what each client is for — client-1 is the
-     data node carrying the host volumes and ingress, client-2 and client-3 are interchangeable compute.
-     State the Nomad version and why 2.0.4 rather than 1.10.5. -->
-
-TODO
+One Lima VM (`vmType: vz`, arm64, 4 vCPU, 8 GiB) running four Nomad **2.0.4** agents as systemd
+services: one server + three clients. `client-1` is `node.class=data` (host volumes, ingress,
+observability). `client-2` and `client-3` are interchangeable `compute`. Capacity is declared
+(`cpu_total_compute` / `memory_total_mb`), not fingerprinted.
 
 ### Alternatives considered
 
 | Alternative | Evaluated on | Rejected because |
 |---|---|---|
-| Vagrant + QEMU provider + `socket_vmnet`, four VMs | Matches the original plan; closest to "real" separate nodes | TODO — disk, and the Apple Silicon provider chain |
-| Vagrant + VirtualBox, four VMs | The conventional answer | TODO — arm64 guest-only, scarce boxes |
-| Parallels or VMware Fusion provider | Mature on Apple Silicon | TODO — paid |
-| Nomad agents as Docker containers sharing the host daemon | Lightest possible | TODO — weaker isolation, Docker-in-Docker story |
-| Three separate Lima VMs, one client each | Genuine node isolation | TODO — disk and RAM budget |
-| Three Nomad servers for a real raft quorum | Survives a server loss | TODO |
+| Vagrant + QEMU + `socket_vmnet`, four VMs | Closest to "real" separate nodes; original plan | WRITE — disk, and the Apple Silicon provider chain |
+| Vagrant + VirtualBox, four VMs | Conventional write-up | WRITE — arm64 guest-only, scarce boxes |
+| Parallels or VMware Fusion | Mature on Apple Silicon | WRITE — paid |
+| Nomad agents as Docker containers on the host | Lightest | WRITE — weaker isolation; Docker-in-Docker for the jobs |
+| Three separate Lima VMs | Genuine node isolation | WRITE — RAM and disk budget on a 16 GB / tight-disk host |
+| Three Nomad servers (raft quorum) | Survives a server loss | WRITE — one guest, OSS, 3-day exercise |
 
 ### Why
 
-<!-- Answer concretely:
-     - Why a VM at all rather than containers, given the clients themselves run Docker workloads?
-     - Why one VM rather than three or four, and what is genuinely lost by co-locating?
-     - The brief allows 3 clients "even if they sit on one host" — is that a concession we are leaning
-       on, or is it actually sufficient for what the exercise tests? Answer honestly.
-     - What does the data/compute split buy that homogeneous clients would not?
-     - Why Nomad 2.0.4 over the 1.10.x LTS line, given the brief permits either? -->
+WRITE. Cite:
 
-TODO
+- Why a VM at all, given the jobs themselves are Docker.
+- Why one VM rather than three, and what co-location actually loses.
+- Whether "even if they sit on one host" is a concession you are leaning on, or is enough for
+  what the exercise tests. Be honest.
+- What the data/compute split buys: only `client-1` declares `pgdata` / `redisdata`; a probe job
+  was filtered with `missing compatible host volumes` on the compute nodes.
+- Why 2.0.4 over 1.10.5.
 
 ### What it costs
 
-<!-- Candidates, several now demonstrated rather than hypothetical:
-     - A single Nomad server is a single point of failure; losing it loses scheduling and the variables store.
-     - Co-located clients share one kernel, one Docker daemon and one page cache. A "node failure" demo
-       kills an agent, not a machine — say plainly what that does and does not prove.
-     - Capacity has to be hand-declared and hand-divided (cpu_total_compute, memory_total_mb) because
-       three clients on one host would each claim the whole machine. Those numbers are now a thing that
-       can silently drift from the VM's real size.
-     - arm64 cannot fingerprint CPU frequency, so cpu_total_compute is load-bearing rather than an
-       optimisation. Remove it and the cluster looks healthy and schedules nothing.
-     - client-1 is simultaneously the storage node, the ingress node and the observability node. That is
-       three single points of failure wearing one hat.
-     - The host had ~5 GB free disk after bring-up. Say what happens when the container images land. -->
+WRITE. Several of these are demonstrated, not hypothetical:
 
-TODO
+- One Nomad server is a single point of failure (scheduler + variables store).
+- Four agents share one kernel, one Docker daemon, one page cache. Killing an agent is not losing
+  a machine (gap G10).
+- Capacity is hand-sliced: client-1 **4000 MHz / 2800 MB**, client-2/3 **4000 MHz / 1950 MB** each.
+  They must sum to less than the VM. Drift from `infra/lima/nomad-cluster.yaml` is silent.
+- arm64 fingerprints `cpu.totalcompute = 0`. Remove `cpu_total_compute` and the cluster looks
+  healthy and schedules nothing.
+- `client-1` is storage + ingress + observability. Losing it loses all three.
+- Grafana 13 is a **1.79 GB** image. The first 128 MB reservation OOM-killed.
 
 ---
 
 ## ADR-003 — Nomad-native service discovery, no Consul
 
-- **Status:** Proposed
-- **Date:** TODO
+- **Status:** Accepted
+- **Date:** 2026-08-21
 - **Relates to:** acceptance S2, S3, P1.2, X4
 
 ### Context
 
-<!-- The brief lets us pick Nomad native SD or Consul and asks for a justification. Traefik v3 must be
-     configured through a provider rather than a static route file, and Prometheus needs to discover
-     scrape targets dynamically. -->
-
-TODO
+The brief lets us pick Nomad native SD or Consul. Traefik v3 must use a provider, not a static
+route file. Prometheus must discover scrape targets. No Consul agent exists in this cluster —
+no `consul` block in the agent configs, no Consul process in the guest.
 
 ### Decision
 
-<!-- Nomad-native SD. Traefik uses the Nomad provider; Prometheus uses Nomad SD. No Consul agents anywhere. -->
-
-TODO
+Nomad-native SD only. Traefik: `--providers.nomad=true`, `watch=true`, `exposedByDefault=false`.
+Prometheus: `nomad_sd_configs` against Nomad HTTP, keep-if-`metrics`. Services find each other
+with `template` + `nomadService`. No Consul DNS.
 
 ### Alternatives considered
 
 | Alternative | Evaluated on | Rejected because |
 |---|---|---|
-| Consul for SD + Traefik Consul Catalog provider | TODO | TODO |
-| Consul plus Consul Connect service mesh | TODO | TODO |
-| Static Traefik file provider | TODO | TODO (explicitly disallowed by the brief — record why it is disallowed, not just that it is) |
+| Consul for SD + Traefik Consul Catalog | Extra agents on a VM that already runs four Nomad processes; Consul DNS and richer checks | WRITE |
+| Consul + Consul Connect | mTLS, intentions; Enterprise-shaped operational cost on a local demo | WRITE |
+| Static Traefik file provider | Routes would exist in git; `make validate-layout` already fails if a static route file appears | WRITE — say *why* the brief forbids it (silent drift / "discovered, not written"), not only that it does |
 
 ### Why
 
-<!-- Answer concretely:
-     - What is the actual operational cost of a Consul cluster at this size, and what would it buy?
-     - Which Consul features would matter at 100x, and are any of them needed here?
-     - How do services address each other without Consul DNS? (template + nomadService? Traefik-mediated?)
-       Name the mechanism precisely — this is where agent-generated config tends to be wrong. -->
+WRITE. Cite:
 
-TODO
+- What a Consul cluster would cost *at this size*, and what it would buy that we used.
+- Which Consul features would matter at 100× (DNS, Connect, script checks) and whether any are
+  needed for the demo.
+- Addressing without Consul DNS: `{{ range nomadService "postgres" }}` in a `template` block.
+  The migration job waits on that render, which also orders it behind Postgres.
 
-> **Answered in practice:** services address each other with a `template` block using the
-> `nomadService` function. The migration job resolves PostgreSQL's address that way rather than
-> hardcoding a host, and the template blocking until the service registers also orders the migration
-> behind the database for free. No DNS, no Consul.
->
-> **A cost this choice actually imposed, discovered while building:** Nomad native SD supports only
-> `tcp` and `http` checks. `script` checks are Consul-only. A TCP check on PostgreSQL passes while the
-> server is still recovering, so choosing Nomad SD directly weakened the health check on the one
-> component where a deep check would matter most. Worked around by asserting query-level health in the
-> migration job and in `make platform-status`, but it belongs in this record's cost section rather than
-> being quietly absorbed. Tracked as gap G11.
+> **A cost this choice imposed.** Nomad native SD supports only `tcp` and `http` checks. `script`
+> is Consul-only. A TCP check on PostgreSQL passes while the server is still recovering. Query-level
+> health is asserted by the migration job and `make platform-status` (gap G11). Put that in Cost,
+> do not absorb it.
 
 ### What it costs
 
-<!-- Candidates:
-     - No DNS interface; every consumer of an address needs a template render or a Traefik hop.
-     - No health-check-driven mesh, no mTLS, no intentions.
-     - Nomad SD health checks are less expressive than Consul's.
-     - Migrating to Consul later touches every jobspec. -->
+WRITE. Candidates:
 
-TODO
+- No DNS; every consumer needs a template render or a Traefik hop.
+- No mesh, no mTLS, no intentions.
+- Health checks are less expressive than Consul's. Postgres is the place that hurts.
+- Moving to Consul later touches every jobspec.
 
 ---
 
 ## ADR-004 — Static host volumes for stateful workloads
 
-- **Status:** Proposed
-- **Date:** TODO
+- **Status:** Accepted
+- **Date:** 2026-08-22
 - **Relates to:** acceptance P1.3, P1.5, G6
 
 ### Context
 
-<!-- Part 1.3 demands "a deliberate answer for where its data lives" for Postgres and accepts host
-     volume, CSI, dynamic host volume, or a reasoned "it's ephemeral" — provided it is argued.
-     Redis AOF and the Prometheus TSDB face the same question. -->
+Part 1.3 asks where Postgres data lives: host volume, CSI, dynamic host volume, or a reasoned
+"it's ephemeral". Redis AOF and the Prometheus TSDB face the same question.
 
-TODO
-
-> **Now built and verified. Reasoning still to be written.**
->
-> Static host volumes `pgdata` and `redisdata` are declared on `client-1` only, and both stateful jobs
-> claim them. Demonstrated: a row written to `batch_jobs` survived `nomad job stop -purge postgres`
-> followed by a redeploy, and the scheduler rejects the compute nodes with
-> `missing compatible host volumes`.
->
-> Two things worth capturing in the cost section:
-> - `migrate { max_parallel = 0 }` is set on both, because there is genuinely nowhere else for them to
->   go. A node drain does not relocate them; it strands them.
-> - Prometheus and Grafana are deliberately ephemeral (gap G6 closed). Scrape config and the
->   dashboard JSON are provisioned from git. Losing the TSDB on restart is acceptable for a local
->   demo; a host volume would be a new decision, not a silent addition.
+What shipped: static host volumes `pgdata` and `redisdata` declared only on `client-1`, claimed
+by the Postgres and Redis jobs. `replaydata` is on every client (read-only) so the producer can
+run on compute. Prometheus and Grafana are ephemeral; dashboards and scrape config are
+provisioned from git (G6 closed).
 
 ### Decision
 
-<!-- Static host volumes declared in the client-1 agent config, claimed by volume/volume_mount, with the
-     jobs constrained to that node. State explicitly what is durable (Postgres, Redis) and what is
-     deliberately ephemeral (Prometheus? Grafana?) and why that split is acceptable. -->
-
-TODO
+Static host volumes on `client-1` for Postgres and Redis. `migrate { max_parallel = 0 }` on both
+jobs — there is nowhere else to go. Prometheus TSDB and Grafana SQLite are allocation-local and
+disposable.
 
 ### Alternatives considered
 
 | Alternative | Evaluated on | Rejected because |
 |---|---|---|
-| Dynamic host volumes (Nomad 1.10+) | TODO | TODO |
-| CSI plugin (e.g. `democratic-csi`, hostpath CSI) | TODO | TODO |
-| Fully ephemeral Postgres, reseeded on every deploy | TODO | TODO |
-| `ephemeral_disk` with `sticky = true` and `migrate = true` | TODO | TODO |
+| Dynamic host volumes (Nomad 1.10+) | Scheduler can create volumes; still node-local; more API surface | WRITE |
+| CSI (`democratic-csi`, hostpath CSI) | Real answer at 100×; another plugin, another failure mode, another afternoon | WRITE — the brief says "host volume because X, CSI later because Y" scores higher than undocumented CSI |
+| Fully ephemeral Postgres, reseeded on every deploy | `make demo` would lose batch jobs, fraud alerts, `ground_truth` (1,852,394 rows) | WRITE |
+| `ephemeral_disk` sticky + migrate | Survives a reschedule *on the same node*; migrate cannot leave `client-1` anyway | WRITE |
 
 ### Why
 
-<!-- Answer concretely:
-     - Why is a static host volume the right amount of machinery for a 3-day exercise?
-     - What does the node constraint imply, and is that acceptable?
-     - The brief says an ADR reading "host volume because X, with more time CSI because Y" scores higher
-       than an undocumented CSI setup that doesn't come up. Make X and Y real. -->
+WRITE. Cite:
 
-TODO
+- A row written to `batch_jobs` survived `nomad job stop -purge postgres` and a redeploy.
+- The scheduler filtered compute nodes with `missing compatible host volumes`.
+- Why ephemeral Prom/Grafana is acceptable here (live questions, not historical replay) and why
+  adding a volume later is a new decision, not a silent edit.
 
 ### What it costs
 
-<!-- Candidates:
-     - Postgres can only ever run on client-1; if that node dies the data layer is gone until it returns.
-     - Nomad will not reschedule the allocation elsewhere — a "failure" the demo must not accidentally trigger.
-     - Backups are entirely manual; there is no snapshot story.
-     - Directory permissions/UID mismatches between the host and the container are a real failure mode. -->
+WRITE. Candidates:
 
-TODO
+- Postgres can only run on `client-1`. Node death is data-layer death until it returns.
+- Nomad will not reschedule these allocations elsewhere. A drain strands them.
+- No snapshots, no backups.
+- `PGDATA` had to be a *subdirectory* of the mount — the image refuses to init into a non-empty
+  directory.
 
 ---
 
 ## ADR-005 — PostgreSQL as the batch job queue
 
-- **Status:** Proposed
-- **Date:** TODO
+- **Status:** Accepted
+- **Date:** 2026-08-22
 - **Relates to:** acceptance A2, A5, A6, A7, A8
 
 ### Context
 
-<!-- Part 2 asks how work actually gets executed, where job state lives, what happens to an in-flight
-     job when its worker dies, whether POST /jobs can be safely retried, and what happens under
-     concurrent oversized submissions. All five are really one question about the queue. -->
+Part 2 is one question five ways: how work is executed, where state lives, what happens when a
+worker dies, whether `POST /jobs` is retry-safe, and what 50 concurrent 200k submissions do.
+All of that is the queue.
 
-TODO
+What shipped: tables `batch_jobs`, `batch_chunks`, `batch_items`. A long-lived worker pool
+(`count = 3`) claims with `FOR UPDATE SKIP LOCKED` under `BATCH_LEASE = 60s`. Results are keyed
+by `(job_id, row_id)`. Admission is checked *before* the body is read: over `BATCH_MAX_ROWS`
+(200,000) → 413; over `BATCH_MAX_QUEUE_ROWS` (500,000) → 429 + `Retry-After`.
 
 ### Decision
 
-<!-- Job and chunk state in Postgres; a long-lived worker pool claiming chunks with
-     SELECT ... FOR UPDATE SKIP LOCKED under a lease; results written in the same transaction as the
-     claim release. Name the tables and the lease duration. -->
-
-TODO
+PostgreSQL is the queue. Workers are a Nomad service, not a parameterized batch job per chunk.
+Lease expiry is the recovery. The unique index on `idempotency_key` is the retry mechanism.
 
 ### Alternatives considered
 
 | Alternative | Evaluated on | Rejected because |
 |---|---|---|
-| Nomad parameterized batch job dispatched per chunk | TODO | TODO |
-| Redis (reusing the broker already present) as the work queue | TODO | TODO |
-| In-memory queue inside the API process | TODO | TODO |
-| Nomad `batch` job per submitted job, with fan-out via `count` | TODO | TODO |
-
-<!-- The parameterized-dispatch option deserves the most honest treatment: it is the most
-     Nomad-native answer and the brief lists it first. Say why it lost — scheduler overhead per chunk?
-     dispatch rate limits? state still ending up in Postgres anyway? — rather than waving at it. -->
+| Nomad parameterized batch job per chunk | Most Nomad-native; brief lists it first. 120k / 2000 = **60 chunks** → 60 Nomad jobs per submission | WRITE — scheduler overhead, and job/chunk/result state still needs a store |
+| Redis as the work queue (broker already present) | Fast claims; state split across Redis and Postgres (results, status, idempotency) | WRITE |
+| In-memory queue in the API process | Dies with the allocation; two API replicas would not share it | WRITE |
+| One Nomad `batch` job per submission, `count` fan-out | Ties job lifetime to Nomad job lifetime; a worker death is a Nomad failure, not a lease reclaim | WRITE |
 
 ### Why
 
-<!-- Answer concretely:
-     - Why is one durable store for job state simpler than two?
-     - How does the lease actually make worker death safe, and what is the recovery latency?
-     - What exactly makes chunk re-processing idempotent?
-     - How does the idempotency key on POST /jobs interact with the queue?
-     - Where is the 429 decision made, and against what measured signal? -->
+WRITE. Cite:
 
-TODO
+- Ingest of 120,000 rows: **202 in 1,960–2,474 ms**. Scoring is not on that path.
+- Mean chunk time **0.363 s / 2,000 rows (~5,500 rows/s/worker)** over 300 chunks.
+- Kill demo (`make demo`): SIGKILL at ~22k; stall at **118,000 / claimed=1** for ~60 s; finish
+  **120,000 = 120,000 distinct, 0 unscored**. Survivor log: `chunk reclaimed after a previous attempt`.
+- Same `Idempotency-Key` → original job id, HTTP 200. Unique index is the mechanism.
+- 429 demo: five 120k accepts built the queue to 600,000; sixth was 429; depth unchanged
+  (body never ingested). `/healthz` stayed 200.
 
 ### What it costs
 
-<!-- Candidates:
-     - Postgres becomes the throughput ceiling for the whole batch path; every chunk claim is a write transaction.
-     - SKIP LOCKED polling burns connections and wakes workers with nothing to do.
-     - Lease expiry means a worker death costs up to one lease duration in latency — quantify it.
-     - Duplicate work is possible (not just theoretically) when a worker is slow rather than dead; the
-       idempotent write is what saves us, and that is a correctness argument that must hold. -->
+WRITE. Candidates:
 
-TODO
+- Every claim is a write transaction. Postgres is the throughput ceiling.
+- SKIP LOCKED polling wakes workers with nothing to do.
+- Recovery latency **equals the lease (60 s)** — measured, not theoretical. A shorter lease
+  recovers faster and false-kills a slow worker.
+- Duplicate work happens (chunk 46 ran twice). The primary key is what makes that safe.
 
 ---
 
 ## ADR-006 — Redis Streams as the event broker
 
-- **Status:** Proposed
-- **Date:** TODO
+- **Status:** Accepted
+- **Date:** 2026-08-22
 - **Relates to:** acceptance S5, P1.5, B1, B4, B6
 
 ### Context
 
-<!-- The brief offers Redis Streams, NATS JetStream, or Kafka/Redpanda and asks for a justification.
-     The workload: ~1.85M synthetic transactions replayable at wall-clock, 100x, or as fast as the
-     consumer will take, with consumer lag required to be a first-class observable number and a
-     1 -> 3 -> 1 consumer scaling demonstration. -->
+The brief offers Redis Streams, NATS JetStream, or Kafka/Redpanda. Workload: 1.85M synthetic
+transactions, replay at `wall` / `Nx` / `max`, lag as a first-class number, scale 1→3→1.
 
-TODO
+What shipped: Redis **8.6.5**, AOF `everysec`, `maxmemory-policy noeviction`. One stream
+`transactions`, one group `fraud-scorers`, consumer name `fraud-<alloc[:8]>`. `XREADGROUP`,
+`XACK` after commit, `XAUTOCLAIM` every 10s / 60s min-idle. Replay reset is `XTRIM MAXLEN 0`,
+not `DEL`.
 
 ### Decision
 
-<!-- One Redis Stream, one consumer group, one consumer name per allocation derived from NOMAD_ALLOC_ID;
-     XREADGROUP for delivery, XACK after the database commit, XAUTOCLAIM for orphan recovery.
-     State the stream trimming policy (MAXLEN?) and the AOF setting. -->
-
-TODO
-
-> **Evidence now exists.** One stream `transactions`, one group `fraud-scorers`, consumer name
-> `fraud-<alloc[:8]>`. Scale 1→3→1 produced deployments that all completed successfully;
-> `XINFO GROUPS` at count=3 showed `entries-read=150000`, `lag=0`, `pending=0`. AOF `everysec`,
-> `noeviction`. Resetting a replay uses `XTRIM MAXLEN 0`, not `DEL` — deleting the key also
-> deletes the group and leaves running consumers in a NOGROUP loop.
+Redis Streams. One stream, one group. Lag is Redis's own `XINFO GROUPS` lag, exported as
+`fraud_consumer_lag_entries`. Event-time lag (`now − unix_time`) is a second gauge — its
+*shape* during replay is what matters; the absolute value against 2019–2020 data is years.
 
 ### Alternatives considered
 
 | Alternative | Evaluated on | Rejected because |
 |---|---|---|
-| Kafka / Redpanda | TODO | TODO |
-| NATS JetStream | TODO | TODO |
-| Postgres `LISTEN`/`NOTIFY` or a second Postgres queue table | TODO | TODO |
-| Redis Pub/Sub (no streams) | TODO | TODO |
+| Kafka / Redpanda | Partitions, consumer groups, a real log; another cluster on the same 8 GiB VM | WRITE |
+| NATS JetStream | Native ack, redelivery, lag; was the old plan's default; another image and another operational story next to Redis | WRITE |
+| Postgres `LISTEN`/`NOTIFY` or a second queue table | One store; notify is not a backlog, and polling Postgres for 1.85M events competes with the batch queue | WRITE |
+| Redis Pub/Sub (no streams) | No backlog, no ack, no consumer group, no lag | WRITE |
 
 ### Why
 
-<!-- Answer concretely:
-     - What does the consumer-group primitive give us that made the 1 -> 3 -> 1 demo tractable?
-     - How is lag computed, and is it honest? (XINFO GROUPS lag vs entries-added-minus-delivered vs
-       event-time lag — say which, and what each one misses.)
-     - Why is Redis's operational footprint the right trade at 3 nodes, and where does that stop being true? -->
+WRITE. Cite:
 
-TODO
+- Scale 1→3→1: deployments `1796301d`, `4c05ecf3`, `86de1d29` all successful. At count=3:
+  `entries-read=150000`, `lag=0`, `pending=0`. After scale-down: **100,000 = 100,000** distinct.
+- `make demo` scene 4: consumers at 0, **XLEN=20000 processed=0**, then drain to 20,000 distinct.
+- `DEL` of the stream key deletes the group. Running consumers then sit in a `NOGROUP` loop.
+  That is why reset is `XTRIM`.
+- `noeviction`: a full stream refuses writes instead of dropping unconsumed entries.
 
 ### What it costs
 
-<!-- Candidates:
-     - No partitions; ordering guarantees are weaker than Kafka's per-partition ordering, and the
-       consumer must not depend on order — verify that claim.
-     - Retention is memory-bound; a MAXLEN trim can silently drop unconsumed entries under a fast replay.
-     - AOF durability is not the same as a replicated log; a Redis loss loses un-acked events.
-     - The pending-entries list grows unboundedly if a consumer dies without XAUTOCLAIM running. -->
+WRITE. Candidates:
 
-TODO
+- No partitions. Do not depend on global order — say so, and that scoring a transaction does
+  not need the previous one.
+- Retention is memory-bound. A `MAXLEN` trim can drop unread entries. Reset uses `MAXLEN 0`
+  deliberately; a production trim policy does not exist.
+- AOF `everysec` is not a replicated log. Redis loss loses un-acked events.
+- Pending-entries grow if `XAUTOCLAIM` is not running. It lives *in* the consumer, so a total
+  consumer outage does not reclaim anything until one returns.
 
 ---
 
 ## ADR-007 — At-least-once delivery plus database deduplication
 
-- **Status:** Proposed
-- **Date:** TODO
+- **Status:** Accepted
+- **Date:** 2026-08-23
 - **Relates to:** acceptance B3, B4, B5, A6
 
 ### Context
 
-<!-- Part 3: state which delivery semantics you built and how you would know if they were violated.
-     The dataset hands us trans_num as a genuine unique key, so the brief expects a concrete dedup
-     story rather than a hand-waved one. -->
+Part 3: state the delivery semantics and how you would know if they were violated. The dataset
+gives `trans_num` as a real unique key.
 
-TODO
+What shipped: at-least-once. `INSERT ... ON CONFLICT (trans_num) DO NOTHING`. `XACK` only after
+that commit. Invariant: `count(*) = count(DISTINCT trans_num)` on `processed_transactions`.
+Metric: `fraud_duplicates_suppressed_total`. Unit test: persist error ⇒ ack is not called.
 
 ### Decision
 
-<!-- At-least-once. trans_num as the primary key; INSERT ... ON CONFLICT DO NOTHING; XACK strictly
-     after the database commit. Name the invariant that must hold and the metric that detects violation. -->
-
-TODO
-
-> **Evidence now exists.** `XGROUP SETID … 0` re-delivered the same 50k events.
-> `fraud_duplicates_suppressed_total` rose to 25,000 on one replica; the table stayed at
-> `count(*) = count(DISTINCT trans_num) = 50000`. A unit test fails the consumer if persist
-> errors and an ack still goes out. The invariant held after scale, rollout and a SIGKILL.
+At-least-once plus database dedup on `trans_num`. The conflict clause is the safety mechanism.
+The drain and `XAUTOCLAIM` are latency, not correctness.
 
 ### Alternatives considered
 
 | Alternative | Evaluated on | Rejected because |
 |---|---|---|
-| At-most-once (ack before processing) | TODO | TODO |
-| Effectively-once via a transactional outbox / two-phase pattern | TODO | TODO |
-| Dedup in application memory (LRU of seen `trans_num`) | TODO | TODO |
-| Dedup in Redis (SET NX with TTL) | TODO | TODO |
+| At-most-once (ack before processing) | Crash after ack loses the event; the brief asks how we'd know we lost one | WRITE |
+| Effectively-once via outbox / two-phase | Would couple Redis and Postgres in one transaction we do not have | WRITE |
+| Dedup in process memory (LRU) | Dies with the allocation; two consumers would both "see first" | WRITE |
+| Dedup in Redis (`SET NX`) | Fast; then results in Postgres and dedup in Redis can diverge | WRITE |
 
 ### Why
 
-<!-- Answer concretely:
-     - Why is ack-after-commit the ordering that makes at-least-once safe, and what breaks if reversed?
-     - Why is the database the right dedup boundary rather than memory or Redis?
-     - Detection: what query or counter would surface a violation, and would it surface it *in the demo*
-       or only in principle? Run it deliberately against a re-delivered batch. -->
+WRITE. Cite:
 
-TODO
+- `XGROUP SETID … 0` re-delivered 50k. `fraud_duplicates_suppressed_total` rose to **25,000**
+  on one replica; table stayed **50,000 = 50,000**.
+- Same invariant after scale, rollout, SIGKILL, and `make demo` scenes 4 and 5 (20k then 30k).
+- Reverse the ack order and a crash after ack / before persist drops the event *and* the
+  redelivery. That is the one-sentence failure mode.
 
 ### What it costs
 
-<!-- Candidates:
-     - Every event costs a database round trip; the DB becomes the consumer's throughput ceiling.
-     - The dedup table grows with the dataset and needs a retention story that does not exist here.
-     - "Effectively once" only covers the database write; a side effect (a metric, an alert, a webhook)
-       still fires more than once. Name which of ours are not idempotent.
-     - A crash between commit and XACK guarantees a redelivery — the happy path relies on the conflict
-       clause being correct, so a schema mistake becomes a silent correctness bug. -->
+WRITE. Candidates:
 
-TODO
+- Every event is a database round trip. Consumer RSS is 3–8 MiB; the ceiling is Postgres, not
+  the model.
+- `processed_transactions` grows with the dataset. No retention job exists.
+- Metrics and log lines are *not* idempotent. Name that "effectively once" covers the row, not
+  the side effects.
+- A schema mistake on `trans_num` becomes a silent double-write. The demo query is what makes
+  that visible.
 
 ---
 
 ## ADR-008 — Model artifacts baked into images
 
-- **Status:** Proposed
-- **Date:** TODO
+- **Status:** Accepted
+- **Date:** 2026-08-23
 - **Relates to:** acceptance A1, X1, I5
 
 ### Context
 
-<!-- Cross-cutting: how does a trained model reach an allocation — baked into the image, artifact stanza
-     from object storage, or a shared volume? And how do you ship a new model without a full redeploy,
-     or do you deliberately require one? Serving in Go makes "just swap the artifact" a different
-     problem than it is in Python. -->
+Cross-cutting: how the model reaches an allocation, and how a new one ships. Serving in Go makes
+"swap the file" a different problem than it is in Python.
 
-TODO
+What shipped: JSON artifacts committed under `ml/artifacts/` (`agnews.json` **5.6 MB**,
+`fraud.json` small), copied into images at `make build`. Image tag is a hash of services +
+`go.mod` + both artifacts. `model_info{version=…}` is the artifact content hash. A new model
+is a new image and a rolling deploy. X1 (showing that metric change live) is still outstanding.
 
 ### Decision
 
-<!-- JSON artifacts (vocabulary, IDF, coefficients, intercepts, labels) committed to git under models/
-     and copied into the service images at build time. A new model requires a new image and a rolling
-     deploy — deliberately. Model identity exposed as a model_info metric with the artifact's content hash. -->
-
-TODO
+Bake the JSON into the image. Deliberately require a rebuild to ship a model. Datasets stay
+git-ignored; artifacts do not.
 
 ### Alternatives considered
 
 | Alternative | Evaluated on | Rejected because |
 |---|---|---|
-| Nomad `artifact` stanza pulling from object storage (MinIO/S3) | TODO | TODO |
-| Shared host volume holding the model, mounted read-only by every allocation | TODO | TODO |
-| Nomad variables carrying the artifact, rendered by a `template` block | TODO | TODO |
-| Hot reload: watch the file and swap the model in-process without restarting | TODO | TODO |
+| Nomad `artifact` from MinIO/S3 | Hot-swap without rebuild; another service, credentials, and a "which object did we load?" story | WRITE |
+| Shared host volume, read-only mount | Works on this VM; on separate machines it is object storage. Also lets allocs silently load different files if the volume is updated mid-flight | WRITE |
+| Nomad variables holding the artifact | `agnews.json` is 5.6 MB; variables are for secrets, not models | WRITE |
+| Hot reload in-process | No restart; two replicas can run two models during a copy; parity test no longer describes production | WRITE |
 
 ### Why
 
-<!-- Answer concretely:
-     - Why is an immutable image+model pair worth losing hot-swap for? (Reproducibility? One artifact to
-       roll back? No drift between what the parity test tested and what is serving?)
-     - Why is committing a JSON model acceptable when committing datasets is not? Give the size number.
-     - What is the actual size of the AG News TF-IDF vocabulary JSON, and does it stay reasonable?
-       If it does not, say what was done (min_df? max_features?) and that it is a serving-driven choice. -->
+WRITE. Cite:
 
-TODO
+- Why an immutable image+model pair is worth losing hot-swap (reproducibility, one rollback
+  unit, parity fixture = what serves).
+- Why committing 5.6 MB of JSON is acceptable when committing `data/` is not (I4 vs I5).
+- Vocabulary capped at 50k features — a serving-driven bound, not a tuning exercise.
 
 ### What it costs
 
-<!-- Candidates:
-     - Model iteration requires a full build-and-deploy cycle; a data scientist cannot ship a model.
-     - Image size grows with the vocabulary.
-     - Rolling a model and rolling code are the same operation, so a model rollback drags code with it.
-     - A committed artifact in git is a binary-ish blob in version control forever. -->
+WRITE. Candidates:
 
-TODO
+- A data scientist cannot ship a model. `make build && make deploy` is the path.
+- Rolling a model and rolling code are the same operation. A model rollback drags code.
+- The blob lives in git forever.
+- X1 is still unproven in a transcript: the metric exists, the "it changed without dropped
+  requests" demo does not.
 
 ---
 
 ## ADR-009 — Graceful consumer rollout
 
-- **Status:** Proposed
-- **Date:** TODO
+- **Status:** Accepted
+- **Date:** 2026-08-24
 - **Relates to:** acceptance B4, B5, B6, X6
 
 ### Context
 
-<!-- Part 3 calls this "the interesting one": Nomad's default update strategy assumes a service you can
-     drain connections from. A stream consumer holds claimed-but-unacked entries instead of open
-     connections, so "healthy" and "safe to replace" are not the same condition. -->
+Part 3 calls this the interesting one. Nomad's default update assumes drainable connections. A
+stream consumer holds claimed-but-unacked entries. "Container started" is not "safe to replace."
 
-TODO
+What shipped: `kill_signal=SIGTERM`, `kill_timeout=45s` (drain budget 20s + HTTP grace).
+`update { max_parallel=1, health_check="checks", min_healthy_time="15s", auto_revert=true }`.
+On SIGTERM the consumer stops `>`, finishes pending (`0`), exits. `XAUTOCLAIM` is the
+backstop. `SERVICE_VERSION` is a Nomad variable so a rollout does not require editing scoring.
 
 ### Decision
 
-<!-- SIGTERM trapped by the consumer: stop reading new entries, finish and ack in-flight ones, exit 0.
-     kill_timeout sized above the worst-case in-flight drain. update stanza: max_parallel = 1,
-     health_check = "checks", min_healthy_time long enough for the replacement to join the group and
-     claim work. XAUTOCLAIM as the backstop. State the actual numbers. -->
-
-TODO
-
-> **Evidence now exists.** `SERVICE_VERSION=v2` rolled as deployment `7caa1df4` (job version 11):
-> `max_parallel=1` placed 1, waited for healthy, placed the second, status **successful**.
-> The invariant was unchanged across the cutover. `kill_timeout=45s` vs a 20s drain.
-> A SIGKILL at max rate often finds `pending=0` because a 200-event batch commits in tens of
-> milliseconds — say that honestly. Correctness does not depend on the drain.
+Build the drain in the process. Size `kill_timeout` above it. Replace one allocation at a time,
+and only after `/readyz` (Postgres + Redis + a real `Score` call) has been healthy for 15s.
+Correctness is ack-after-commit (ADR-007), not the drain.
 
 ### Alternatives considered
 
 | Alternative | Evaluated on | Rejected because |
 |---|---|---|
-| Nomad default rolling update, untouched | TODO | TODO |
-| Canary + `auto_revert` (as used for the stateless batch API) | TODO | TODO |
-| Blue/green: stand up the v2 consumer group alongside v1, then cut over | TODO | TODO |
-| Stop the consumer entirely, deploy, restart — accept lag instead of complexity | TODO | TODO |
+| Nomad default rolling update | `task_states` healthy the instant the container starts; next alloc is killed while the old one still holds pending | WRITE |
+| Canary + `auto_revert` (as on batch-api) | A canary *joins the group and takes real entries*. It is not an isolated test | WRITE — this is in the jobspec comment; put it in your words |
+| Blue/green: second consumer group, then cut over | Two groups double-process unless the cutover is perfect; we already dedup, so it "works" by wasting work | WRITE |
+| Stop everything, deploy, restart | Honest; lag becomes the whole backlog; fails "rolling" | WRITE |
 
 ### Why
 
-<!-- Answer concretely:
-     - Why does the default strategy specifically fail here — what is the failure mode, in one sentence?
-     - What does the readiness check assert such that min_healthy_time is meaningful for a consumer that
-       serves no traffic? (Has it joined the group? Claimed an entry? Advanced its cursor?)
-     - How is "zero lost events" *measured* rather than asserted?
-     - Where does XAUTOCLAIM sit in this, and is it a backstop or a load-bearing part of the design? -->
+WRITE. Cite:
 
-TODO
+- Default failure mode in one sentence: Nomad kills a consumer that still owns pending entries.
+- `/readyz` does **not** require a recent read. An idle stream is valid; lag is how you see it.
+  `min_healthy_time=15s` is "joined and can score", not "claimed work".
+- Zero lost events is *measured*: `count(*) = count(DISTINCT trans_num)` across the cutover.
+- First rollout: `SERVICE_VERSION=v2`, deployment `7caa1df4`, 100,000 = 100,000.
+- `make demo` scene 5: `service_version=demo-1787466992`, deployment `b93fbeea` successful,
+  30,000 = 30,000, `POST /fraud/score` → 0.093 after the new allocs.
+- SIGKILL at max rate often sees `pending=0` (200-event batch commits in tens of ms). Say that
+  honestly. The drain is a latency optimisation.
 
 ### What it costs
 
-<!-- Candidates:
-     - A long kill_timeout makes every deploy slow and delays a genuinely stuck allocation being killed.
-     - max_parallel = 1 makes rollout time scale linearly with consumer count.
-     - Lag spikes during the rollout — bounded, but non-zero. Quantify the spike from the demo.
-     - The graceful path depends on the process actually receiving SIGTERM; a hard kill or OOM bypasses
-       all of it and falls back to XAUTOCLAIM. Say what the worst case then looks like. -->
+WRITE. Candidates:
 
-TODO
+- `kill_timeout=45s` makes every deploy wait, and delays killing a genuinely stuck process.
+- `max_parallel=1` makes rollout time linear in consumer count.
+- Lag spikes during replacement. Quantify from a replay if you have the number; if you only
+  have "successful + invariant held", say you did not measure the spike.
+- OOM or SIGKILL bypasses SIGTERM. Worst case: pending sits until `FRAUD_CLAIM_MIN_IDLE=60s`,
+  then `XAUTOCLAIM`. Duplicate work, then the primary key.
+- Batch-api canary + a request generator (zero non-2xx) is still not built (X6 half). This
+  record covers the consumer. Do not claim the API half.

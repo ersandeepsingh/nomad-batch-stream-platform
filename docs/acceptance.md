@@ -14,13 +14,12 @@ status.
 | `VERIFIED` | Verification command run and evidence captured |
 | `DEFERRED` | Consciously out of scope; rationale recorded in `ADRs.md` |
 
-**Parts 1, 2 and 3 are complete.** All of Part 1 (S1–S8, P1.1–P1.5, X3), the whole of Part 2
-(A1–A9), and the whole of Part 3 (B1–B8) are `VERIFIED`: their verification commands were run
-against a live cluster and the output captured, including worker-kill, backpressure, fraud replay,
-consumer scale 1→3→1, and a stateful-consumer rolling deploy.
+**Parts 1–3, observability, and the demo walkthrough are complete.** S1–S8, P1.1–P1.5, A1–A9,
+B1–B8, X2–X5, X7–X8, D2 and D7 are `VERIFIED`. `make demo` ran the five brief scenes and
+exited 0.
 
-Observability (X4, X5) is `VERIFIED`: Prometheus discovers nine `up` targets via Nomad SD,
-Grafana serves the three-question dashboard at `/grafana`, and `make platform-status` asserts both.
+Still open: X1 (model-version rollout), X6 batch-api canary half, human-only ADR bodies and
+the two README questions.
 
 ---
 
@@ -34,7 +33,7 @@ Grafana serves the three-question dashboard at `/grafana`, and `make platform-st
 | S4 | PostgreSQL as the relational store (Required stack, Part 1.3) | PostgreSQL **17.11** (`postgres:17.11-alpine`) as a Nomad `service` job, pinned to `client-1`, the only node declaring the `pgdata` host volume. | `make platform-status` | Placement table showing `postgres` on `client-1`/`data`; a real `SELECT version()` answering `PostgreSQL 17.11 on aarch64…`; all 7 expected tables present | **VERIFIED** |
 | S5 | Stream/queue broker of our choice, justified (Required stack, Part 1.5) | **Redis 8.6.5** (`redis:8.6.5-alpine`) as a Nomad `service` job on the `redisdata` host volume, AOF `everysec`, `maxmemory-policy noeviction`. Streams (`XADD`/`XREADGROUP`) with one consumer group. Justification in ADR-006. | `make platform-status` | `PING` → `PONG`; `CONFIG GET appendonly` → `yes`. Stream/consumer-group evidence pending the producer. | **VERIFIED** (broker deployed; stream usage pending) |
 | S6 | Service language: Python, Go or Rust, with a written rationale (Choosing your language) | **Go** for both services; **Python** offline only, for training. The model crosses the boundary as JSON with a hand-written forward pass — the route the brief endorses at this scale. Rationale in ADR-001. | `make test` (`go vet ./...` + parity) | `go vet` clean; parity with scikit-learn at 2.22e-16 across 200 cases, which is what makes the hand-written forward pass defensible rather than hopeful. | **VERIFIED** |
-| S7 | Comes up on a machine we control, from a clean checkout, with a documented command (Required stack) | Lima VM defined in `infra/lima/nomad-cluster.yaml`, provisioned by `infra/scripts/cluster-up.sh`. Documented sequence: `make up && make deploy && make demo`. `make up` is idempotent and re-runnable after partial failure. | `make up && make deploy && make demo` | Cluster rebuild from nothing in ~70s was already captured. `make demo` is the remaining half of the documented command. | IN PROGRESS |
+| S7 | Comes up on a machine we control, from a clean checkout, with a documented command (Required stack) | Lima VM defined in `infra/lima/nomad-cluster.yaml`, provisioned by `infra/scripts/cluster-up.sh`. Documented sequence: `make up && make deploy && make demo`. `make up` is idempotent and re-runnable after partial failure. | `make up && make deploy && make demo` | Cluster rebuild from nothing in ~70s already captured. This session: stopped VM → `make up` (~105s) → `make build && make deploy` → `make demo` exited 0. | **VERIFIED** |
 | S8 | At least 3 Nomad client agents so placement constraints mean something (Required stack) | 3 client agents with distinct `node_class` and `meta`: `client-1` (`data`, owns `pgdata` + `redisdata` host volumes, carries ingress), `client-2` and `client-3` (`compute`, no volumes). Each has its own data dir, port pair, dynamic port range, cgroup parent and declared capacity slice. | `make cluster-status` | Node table showing 3 ready clients, 1 data + 2 compute, volumes on `client-1` only. Constraints proven by a probe job: `missing compatible host volumes` filtered 2 nodes, `${node.class} = compute` filtered 1, and allocations landed `needs-storage→client-1`, `compute-only→client-2` and `client-3`. | **VERIFIED** |
 
 ---
@@ -102,12 +101,12 @@ Grafana serves the three-question dashboard at `/grafana`, and `make platform-st
 | # | Requirement (source) | Planned implementation | Planned verification command | Planned demo evidence | Status |
 |---|---|---|---|---|---|
 | D1 | Git repo with real commit history (Deliverables 1) | Incremental commits per milestone, conventional-ish messages, no single squashed dump. | `git log --oneline \| wc -l` | Commit log | PLANNED |
-| D2 | `README.md`: bring-up in one documented command sequence plus how to run the demo (Deliverables 2) | Skeleton created now, filled as each capability lands. | `make up && make deploy && make demo` from a clean clone | The README itself, plus a from-scratch transcript | PLANNED (skeleton exists) |
+| D2 | `README.md`: bring-up in one documented command sequence plus how to run the demo (Deliverables 2) | README documents `make up && make deploy && make demo`. The five scenes live in `DEMO.md`; `make demo` runs them. | `make demo` | Transcript of a passing `make demo` captured below (D7). | **VERIFIED** |
 | D3 | `ADRs.md`: 6–10 short records — decision, alternatives, why, cost. Highest-weighted artifact, written by a human (Deliverables 3) | 9 records, structure created now, prose written by hand. | n/a | `ADRs.md` | PLANNED (structure exists, bodies empty) |
 | D4 | `AGENTS.md`: where the agent misled us and what we overrode (Deliverables 4) | Template created now. Entries added **only** as real incidents occur during implementation. Nothing fabricated. | n/a | `AGENTS.md` | PLANNED (template only, zero incidents — by design) |
 | D5 | All Nomad jobspecs, Traefik config, migrations, producer/load scripts (Deliverables 5) | `jobs/`, `traefik/`, `migrations/`, `tools/producer/`, `tools/loadgen/`. | `nomad job validate jobs/*.hcl` | Repo tree | PLANNED |
 | D6 | `docs/architecture.md` with one diagram (Deliverables 6) | Mermaid diagram, created now; kept in sync as the build proceeds. | n/a | `docs/architecture.md` | PLANNED (proposed diagram exists) |
-| D7 | Walkthrough showing: cluster up, 120k batch submitted and completed, worker killed mid-job, stream replaying with lag visible, one rolling deploy (Deliverables 7) | `DEMO.md` with copy-pasteable commands and expected output, plus asciinema recordings for the five scenes. | `make demo` | `DEMO.md` and the recordings | PLANNED |
+| D7 | Walkthrough showing: cluster up, 120k batch submitted and completed, worker killed mid-job, stream replaying with lag visible, one rolling deploy (Deliverables 7) | `DEMO.md` plus `make demo` (`infra/scripts/demo.sh`). Same five scenes; the script fails if an invariant does not hold. No asciinema — the transcript is the recording. | `make demo` | **Passed (exit 0), ~3 min.** (1) cluster+platform green. (2–3) POST 120k → 202 in 2474 ms, job `be9066fe`; SIGKILL at scored=22000; stalled at 118000/claimed=1 for the 60s lease; **rows=120000 distinct=120000 unscored=0**. (4) consumers scaled to 0, 20k published, **XLEN=20000 processed=0**, then scale to 2 drained to 20000 distinct; sample has no `is_fraud`. (5) `service_version=demo-1787466992`, deployment `b93fbeea` **successful**; 30000=30000 distinct; `POST /fraud/score` → 0.093 / not flagged. | **VERIFIED** |
 | D8 | README question 1: which part breaks first at 100× volume, and what would you change (Two questions) | Written after the load numbers exist, so the answer cites measurements rather than intuition. | n/a | README section | PLANNED |
 | D9 | README question 2: the piece you're least happy with, and what a real version looks like (Two questions) | Written last, honestly, and cross-referenced to the relevant ADR's "what it costs" section. | n/a | README section | PLANNED |
 
